@@ -66,7 +66,7 @@ const ROUTES = {
     path: '/services/ai-automation',
     nav: 'services',
     title: 'AI & Automation Services | Xylora Digital',
-    desc: 'An AI website assistant, plus Agent-Ready, Never Miss a Lead and Time Back Automation coming soon. We say where AI does the work and where our team steps in.'
+    desc: 'An AI website assistant and Agent-Ready, with Never Miss a Lead and Time Back Automation coming soon. We say where AI does the work and where our team steps in.'
   },
   'service-software-apps': {
     path: '/services/software-apps',
