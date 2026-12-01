@@ -121,6 +121,23 @@ function extractBalancedBlock(source, marker) {
   return source.slice(braceStart, end + 1);
 }
 
+/*
+ * Site-wide notice: every generated route gets the shared banner script
+ * (/site-notice.js) as the first thing inside <body>, so the notice lives in
+ * one file instead of being pasted into each template. The pages this build
+ * doesn't generate (index.html, agent-ready/, agent-ready/terms/) include the
+ * same line by hand. Skipped if a template already includes it.
+ */
+const SITE_NOTICE_TAG = '<script src="/site-notice.js"></script>';
+function injectSiteNotice(html) {
+  if (html.includes(SITE_NOTICE_TAG)) return html;
+  const bodyOpen = /<body[^>]*>/i;
+  if (!bodyOpen.test(html)) {
+    throw new Error('generate-static-routes: no <body> tag found to inject the site notice into');
+  }
+  return html.replace(bodyOpen, (m) => m + '\n' + SITE_NOTICE_TAG);
+}
+
 function extractRoutes(scriptSource) {
   const literal = extractBalancedBlock(scriptSource, 'const ROUTES = {');
   // Safe: this is our own authored source, extracted from our own repo file.
@@ -227,7 +244,7 @@ function main() {
     const PAGE_ALIAS = { 'service-marketing': 'services', 'service-ai-automation': 'services', 'service-software-apps': 'services', 'service-ai-website-assistant': 'services', 'calculators': 'services' };
     const standalonePath = path.join(ROOT, 'pages', (PAGE_ALIAS[key] || key) + '.html');
     const routeBase = fs.existsSync(standalonePath) ? fs.readFileSync(standalonePath, 'utf8') : baseHtml;
-    const outHtml = buildRouteHtml(routeBase, route, faqSchemaByPage[key]);
+    const outHtml = injectSiteNotice(buildRouteHtml(routeBase, route, faqSchemaByPage[key]));
 
     const relDir = route.path.replace(/^\/+/, '');
     const outDir = path.join(ROOT, relDir);
