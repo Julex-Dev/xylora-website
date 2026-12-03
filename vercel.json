@@ -71,6 +71,8 @@
     { "source": "/agent-ready", "destination": "/agent-ready/index.html" },
     { "source": "/agent-ready/", "destination": "/agent-ready/index.html" },
     { "source": "/agent-ready/terms", "destination": "/agent-ready/terms/index.html" },
+    { "source": "/agent-ready/start", "destination": "/agent-ready/start/index.html" },
+    { "source": "/agent-ready/start/", "destination": "/agent-ready/start/index.html" },
     { "source": "/agent-ready/terms/", "destination": "/agent-ready/terms/index.html" },
     { "source": "/ai-check", "destination": "https://xylora-ai-check.vercel.app/" },
     { "source": "/ai-check/", "destination": "https://xylora-ai-check.vercel.app/" },

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Agent-Ready: get started | Xylora Digital</title>
+<meta name="description" content="Tell us the basics so we can start your Agent-Ready setup.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="/favicon.png">
+<style>
+:root{--green:#00B37E;--green-h:#009068;--amber:#E8A020;--bg:#0D0F0E;--bg2:#131715;--card:#171c19;--line:rgba(255,255,255,.09);--text:#EEF3F0;--mute:#9AA8A1;--r:20px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{color-scheme:dark;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.1;letter-spacing:-.02em}
+a{color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line);padding:16px 0}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font-family:'Bricolage Grotesque';font-weight:800;font-size:1.2rem;text-decoration:none}
+.btn{display:inline-block;background:var(--green);color:#04120c;font-weight:700;padding:14px 22px;border-radius:999px;text-decoration:none;min-height:48px}
+.btn:hover{background:var(--green-h)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+section{padding:56px 0}
+.eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--green);margin-bottom:12px}
+h1{font-size:clamp(2.2rem,7vw,3.8rem);font-weight:800;margin-bottom:16px}
+h2{font-size:clamp(1.6rem,4.5vw,2.3rem);font-weight:800;margin-bottom:14px}
+h3{font-size:1.2rem;margin-bottom:8px}
+p{margin-bottom:14px}
+.lead{color:var(--mute);font-size:1.12rem;max-width:640px}
+.grad{background:linear-gradient(100deg,#00E0A0,#00B37E 45%,#E8A020);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px}
+.card.hl{border-color:var(--green)}
+.price{font-family:'Bricolage Grotesque';font-size:2rem;font-weight:800}
+.mute{color:var(--mute)}
+ol.steps{list-style:none;counter-reset:s;display:grid;gap:12px}
+ol.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px 16px 58px;position:relative}
+ol.steps li:before{content:counter(s);position:absolute;left:16px;top:14px;width:28px;height:28px;border-radius:50%;background:var(--green);color:#04120c;font-weight:800;display:grid;place-items:center}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700}
+details p{margin:10px 0 0;color:var(--mute)}
+.band{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mute);font-size:.92rem}
+footer a{margin-right:16px}
+.terms h2{font-size:1.2rem;margin:22px 0 6px}
+@media(max-width:560px){section{padding:40px 0}}
+</style>
+<style>
+.form{display:grid;gap:18px;margin-top:28px}
+.f label{display:block;font-weight:700;margin-bottom:6px}
+.f small{display:block;color:var(--mute);font-size:.9rem;margin:-2px 0 8px}
+.f input,.f textarea,.f select{width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:13px 14px;font:inherit;font-size:16px}
+.f input:focus,.f textarea:focus,.f select:focus{outline:2px solid var(--green);outline-offset:1px;border-color:transparent}
+.f textarea{min-height:110px;resize:vertical}
+.row2{display:grid;gap:18px;grid-template-columns:1fr 1fr}
+@media(max-width:640px){.row2{grid-template-columns:1fr}}
+.req{color:var(--green)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.steps{counter-reset:s;list-style:none;display:grid;gap:12px;margin-top:8px}
+.steps li{counter-increment:s;position:relative;padding-left:44px}
+.steps li:before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--green);color:#04120c;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+.msg{padding:14px 16px;border-radius:12px;display:none}
+.msg.err{display:block;border:1px solid #ff6b5e;color:#ffb4ab;background:rgba(255,107,94,.08)}
+.done{display:none}
+button.btn{border:0;cursor:pointer;font:inherit;font-weight:700;font-size:1rem}
+button.btn[disabled]{opacity:.6;cursor:default}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400!important}
+.check input{width:auto;margin-top:5px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="/">Xylora Digital</a><a class="btn ghost" href="/book" target="_blank" rel="noopener">Book a call</a></div></header>
+<main><section><div class="wrap" style="max-width:760px">
+<div id="intro">
+<div class="eyebrow">Agent-Ready · step 1 of 3</div>
+<h1 style="font-size:clamp(2rem,6vw,3rem)">Thanks. Let's get you started.</h1>
+<p class="lead">This takes about 3 minutes. We only need the basics today. Anything you're not sure about, leave blank and we'll go through it together.</p>
+<div class="card" style="margin-top:22px">
+<h3>What happens next</h3>
+<ol class="steps">
+<li><strong>Today:</strong> you tell us the basics below.</li>
+<li><strong>Within 1 business day:</strong> we contact you to book a 15-minute kickoff call. We go through your free AI Check together and confirm your prices and hours.</li>
+<li><strong>After the call:</strong> we ask for access to your profiles one at a time, using each platform's own "add a manager" setting. Never send us passwords.</li>
+</ol>
+<p class="mute" style="margin:14px 0 0">Setup is delivered within 5 business days of getting your details.</p>
+</div>
+</div>
+
+<form id="f" class="form" novalidate>
+<div class="row2">
+<div class="f"><label for="name">Your name <span class="req">*</span></label><input id="name" name="name" autocomplete="name" required></div>
+<div class="f"><label for="business">Business name <span class="req">*</span></label><input id="business" name="business" autocomplete="organization" required></div>
+</div>
+<div class="row2">
+<div class="f"><label for="email">Best email <span class="req">*</span></label><input id="email" name="email" type="email" autocomplete="email" required></div>
+<div class="f"><label for="phone">Mobile <span class="req">*</span></label><input id="phone" name="phone" type="tel" autocomplete="tel" required></div>
+</div>
+<div class="row2">
+<div class="f"><label for="trade">What you do <span class="req">*</span></label><small>For example: plumber, electrician, rubbish removal</small><input id="trade" name="trade" required></div>
+<div class="f"><label for="suburb">Your suburb <span class="req">*</span></label><small>Where your business is based</small><input id="suburb" name="suburb" required></div>
+</div>
+<div class="f"><label for="site">Website or Facebook page</label><input id="site" name="site" type="url" inputmode="url" placeholder="https://"></div>
+<div class="f"><label for="areas">Areas you service</label><small>Suburbs or regions, whatever's easiest</small><textarea id="areas" name="areas" style="min-height:80px"></textarea></div>
+<div class="f"><label for="hours">Opening hours</label><small>For example: Mon to Fri 7am to 5pm, Sat 8am to 12pm</small><input id="hours" name="hours"></div>
+<div class="f"><label for="prices">Your prices</label><small>Rough ranges are fine. Paste a price list, or leave it for the kickoff call.</small><textarea id="prices" name="prices"></textarea></div>
+<div class="f"><label for="calltime">Best time for the 15-minute kickoff call</label><select id="calltime" name="calltime"><option value="">No preference</option><option>Weekday morning</option><option>Weekday afternoon</option><option>Saturday</option></select></div>
+<div class="f"><label for="notes">Anything else we should know?</label><textarea id="notes" name="notes" style="min-height:80px"></textarea></div>
+<div class="hp" aria-hidden="true"><label for="company_url">Leave this empty</label><input id="company_url" name="company_url" tabindex="-1" autocomplete="off"></div>
+<div id="err" class="msg" role="alert"></div>
+<div><button class="btn" id="go" type="submit">Send my details</button></div>
+<p class="mute" style="font-size:.9rem">Please don't include any passwords. We'll ask for access later, the safe way. By sending this you agree to the <a href="/agent-ready/terms" style="text-decoration:underline">service terms</a>.</p>
+</form>
+
+<div id="done" class="done">
+<div class="eyebrow">Step 1 done</div>
+<h1 style="font-size:clamp(2rem,6vw,3rem)">Got it. Thank you.</h1>
+<p class="lead">We'll be in touch within 1 business day to book your 15-minute kickoff call. If it's urgent, call <a href="tel:0490393579" style="text-decoration:underline">0490 393 579</a> or email <a href="mailto:hello@xyloradigital.com" style="text-decoration:underline">hello@xyloradigital.com</a>.</p>
+</div>
+</div></section></main>
+<footer><div class="wrap">
+<p><a href="/">Xylora Digital</a><a href="/agent-ready">Agent-Ready</a><a href="/agent-ready/terms">Terms</a><a href="mailto:hello@xyloradigital.com">hello@xyloradigital.com</a><a href="tel:0490393579">0490 393 579</a></p>
+<p>© 2026 Xylora Digital · ABN 42 170 939 238 · Springwood NSW</p>
+</div></footer>
+<script>
+(function(){
+var f=document.getElementById('f'),err=document.getElementById('err'),go=document.getElementById('go');
+var sid=new URLSearchParams(location.search).get('session_id')||'';
+f.addEventListener('submit',function(e){
+ e.preventDefault();err.className='msg';err.textContent='';
+ var d={};Array.prototype.forEach.call(f.elements,function(el){if(el.name)d[el.name]=el.value.trim()});
+ d.session_id=sid;
+ var miss=['name','business','email','phone','trade','suburb'].filter(function(k){return !d[k]});
+ if(miss.length){err.className='msg err';err.textContent='Please fill in the fields marked *.';return}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)){err.className='msg err';err.textContent='Please check your email address.';return}
+ go.disabled=true;go.textContent='Sending…';
+ fetch('/api/onboarding',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
+ .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(j.error||'Something went wrong.');})})
+ .then(function(){f.style.display='none';document.getElementById('intro').style.display='none';document.getElementById('done').style.display='block';window.scrollTo(0,0)})
+ .catch(function(x){err.className='msg err';err.textContent=(x.message||'Something went wrong.')+' Please try again, or email hello@xyloradigital.com.';go.disabled=false;go.textContent='Send my details'});
+});
+})();
+</script>
+</body></html>
