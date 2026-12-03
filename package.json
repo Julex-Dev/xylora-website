@@ -6,6 +6,7 @@
     "build": "node scripts/generate-static-routes.js"
   },
   "dependencies": {
+    "pdf-lib": "^1.17.1",
     "rss-parser": "^3.13.0"
   }
 }
