@@ -66,6 +66,8 @@
     { "source": "/newsletter/", "destination": "/newsletter/index.html" },
     { "source": "/newsletter/archive", "destination": "/newsletter/archive/index.html" },
     { "source": "/newsletter/archive/", "destination": "/newsletter/archive/index.html" },
+    { "source": "/privacy", "destination": "/privacy/index.html" },
+    { "source": "/privacy/", "destination": "/privacy/index.html" },
     { "source": "/prices", "destination": "/prices/index.html" },
     { "source": "/prices/", "destination": "/prices/index.html" },
     { "source": "/agent-ready", "destination": "/agent-ready/index.html" },
