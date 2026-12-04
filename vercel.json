@@ -16,6 +16,7 @@
     { "source": "/portfolio/software", "destination": "/portfolio", "permanent": true },
     { "source": "/portfolio/software/", "destination": "/portfolio", "permanent": true },
     { "source": "/pages/:path*", "destination": "/", "permanent": false },
+    { "source": "/content/:path*", "destination": "/blog", "permanent": false },
     {
       "source": "/site.html",
       "destination": "/",
@@ -79,6 +80,10 @@
     { "source": "/ai-check", "destination": "https://xylora-ai-check.vercel.app/" },
     { "source": "/ai-check/", "destination": "https://xylora-ai-check.vercel.app/" },
     { "source": "/api/check", "destination": "https://xylora-ai-check.vercel.app/api/check" },
+    { "source": "/blog", "destination": "/blog/index.html" },
+    { "source": "/blog/", "destination": "/blog/index.html" },
+    { "source": "/blog/:slug", "destination": "/blog/:slug/index.html" },
+    { "source": "/blog/:slug/", "destination": "/blog/:slug/index.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

@@ -19,3 +19,6 @@ node_modules/
 /digital-marketing-blue-mountains/
 /pricing/
 /faq/
+
+# Generated at build time by scripts/build-blog.js from content/blog/*.md
+/blog/
