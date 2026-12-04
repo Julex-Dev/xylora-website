@@ -92,7 +92,7 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 .pill{display:inline-flex;align-items:center;gap:10px;padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.04);font-size:.85rem;color:var(--mute);margin-bottom:26px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 var(--green);animation:ping 2s infinite}
 @keyframes ping{70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
-h1{font-size:clamp(2.3rem,4.4vw,3.6rem);font-weight:800;margin-bottom:26px;color:#fff}
+h1{font-size:clamp(2.1rem,5vw,3.6rem);font-weight:800;margin-bottom:16px}
 .gl{position:relative;contain:layout;width:100%;display:flex;align-items:flex-start;height:1.18em;line-height:1.18;white-space:nowrap;animation:gin .9s cubic-bezier(.2,.8,.2,1) both}
 .gl:nth-child(2){animation-delay:.15s}.gl:nth-child(3){animation-delay:.3s}
 @keyframes gin{from{opacity:0;transform:translateY(40px) rotateX(40deg);filter:blur(8px)}}
@@ -703,7 +703,10 @@ const TITLES={services:'Services — Websites, SEO, AI Assistants & Software | X
 const IDS={'Websites':'websites','SEO':'seo','AI Website Assistant':'ai-website-assistant','Agent-Ready':'agent-ready','Never Miss a Lead':'never-miss-a-lead','Time Back Automation':'time-back-automation','Mobile Apps (iOS & Android)':'mobile-apps','Web Apps & Extensions':'web-apps','Portals & Custom Systems':'portals'};
 const keyOf=p=>Object.keys(PATHS).find(k=>PATHS[k]===(p.replace(/\/+$/,'')||'/'));
 function toHash(){const el=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1)));if(el)setTimeout(()=>el.scrollIntoView(),80)}
-function route(p,top){if(!PATHS[p])p='services';$$('[data-page]').forEach(el=>{const d=el.dataset.page;el.classList.toggle('hide',!(d==='all'||d.split(' ').includes(p)))});$$('.links a').forEach(a=>{const h=a.getAttribute('href');a.classList.toggle('act',h===PATHS[p]||(CATP.includes(p)&&h==='/services'))});if(CATP.includes(p))renderCat(p);document.title=TITLES[p];if(top)scrollTo({top:0,behavior:'instant'})}
+function demoteH1s(){$$('h1').forEach(h=>{const n=document.createElement('h2');n.innerHTML=h.innerHTML;h.replaceWith(n)})}
+function promoteH1(sel){const h=$(sel);if(!h||h.tagName==='H1')return;const n=document.createElement('h1');n.innerHTML=h.innerHTML;h.replaceWith(n)}
+const MAIN_H1={services:'#services .rv h2',marketing:'#sgrid .rv h2','ai-automation':'#sgrid .rv h2','software-apps':'#sgrid .rv h2',assistant:'#demo .rv h2',calculators:'#calcs .rv h2'};
+function route(p,top){if(!PATHS[p])p='services';$$('[data-page]').forEach(el=>{const d=el.dataset.page;el.classList.toggle('hide',!(d==='all'||d.split(' ').includes(p)))});$$('.links a').forEach(a=>{const h=a.getAttribute('href');a.classList.toggle('act',h===PATHS[p]||(CATP.includes(p)&&h==='/services'))});demoteH1s();if(CATP.includes(p))renderCat(p);promoteH1(MAIN_H1[p]);document.title=TITLES[p];if(top)scrollTo({top:0,behavior:'instant'})}
 document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||a.target||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;const u=new URL(a.href,location.href);if(u.origin!==location.origin)return;const k=keyOf(u.pathname);if(!k)return;e.preventDefault();history.pushState({},'',PATHS[k]+u.hash);route(k,true);toHash();$('#links').classList.remove('open')});
 addEventListener('popstate',()=>route(keyOf(location.pathname),false));
 addEventListener('scroll',()=>{const h=document.documentElement;$('#prog').style.width=(scrollY/(h.scrollHeight-innerHeight)*100)+'%'},{passive:true});

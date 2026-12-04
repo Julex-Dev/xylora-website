@@ -3,8 +3,8 @@
  *
  * One file. scripts/generate-static-routes.js inserts
  * <script src="/site-notice.js"></script> right after <body> on every generated
- * route; index.html, agent-ready/index.html and agent-ready/terms/index.html
- * (not generated) carry the same line by hand. Together that's every page.
+ * route; index.html, agent-ready/index.html, agent-ready/terms/index.html
+ * and 404.html (not generated) carry the same line by hand. Together that's every page.
  *
  * To change the wording, edit NOTICE_HTML below. To retire the notice,
  * set NOTICE_ENABLED to false.

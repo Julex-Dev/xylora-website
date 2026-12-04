@@ -2,26 +2,94 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Xylora</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Page not found | Xylora Digital</title>
+<meta name="description" content="This page doesn’t exist or has moved. Go back to the Xylora Digital homepage, or browse services, pricing and contact.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-<script>
-  // GitHub Pages serves this file for any path it doesn't recognise, which includes
-  // every client-routed URL such as /services/seo. We re-encode the requested path
-  // into the query string and bounce to the site root; script.js reads it back out
-  // and restores the real URL before routing. Hosts that support rewrites
-  // (_redirects, vercel.json) never reach this file.
-  (function () {
-    var l = window.location;
-    l.replace(
-      l.protocol + '//' + l.host + '/?' +
-      l.pathname.replace(/&/g, '~and~') +
-      (l.search ? '&' + l.search.slice(1).replace(/&/g, '~and~') : '') +
-      l.hash
-    );
-  })();
-</script>
+<style>
+:root{
+  --green:#00B37E; --ink:#0D0F0E; --bg:#0D0F0E; --card:#171c19;
+  --line:rgba(255,255,255,.09); --text:#EEF3F0; --mute:#9AA8A1; --glow:rgba(0,179,126,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{color-scheme:dark}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1160px;margin:0 auto;padding:0 22px}
+nav{position:sticky;top:0;z-index:100;backdrop-filter:blur(16px);background:rgba(13,15,14,.7);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;font-size:1.25rem}
+.logo svg{width:30px;height:30px}
+.links{display:flex;gap:26px;font-size:.95rem;color:var(--mute)}
+.links a:hover{color:#fff}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:999px;font-weight:700;font-size:.97rem;white-space:nowrap;transition:transform .25s,box-shadow .25s,background .25s}
+.btn-p{background:var(--green);color:#04120d}
+.btn-p:hover{background:#00d494;transform:translateY(-2px);box-shadow:0 10px 36px -6px var(--glow)}
+.btn-g{border:1px solid var(--line);background:rgba(255,255,255,.04);padding:9px 18px;font-size:.88rem}
+.btn-g:hover{border-color:var(--green)}
+.links .l-enq{display:none}
+.burger{display:none;font-size:1.5rem;background:none;border:0;color:inherit;cursor:pointer}
+@media(max-width:860px){
+  .links{display:none}
+  .burger{display:block}
+  .links.open{display:flex;position:absolute;top:68px;left:0;right:0;flex-direction:column;background:#0d0f0e;padding:20px 24px;border-bottom:1px solid var(--line);gap:18px}
+}
+@media(max-width:520px){.btn-enq{display:none}.links .l-enq{display:block}}
+main{flex:1;display:flex;align-items:center;padding:72px 0}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--green);margin-bottom:18px}
+.eyebrow:before{content:"";width:22px;height:2px;background:var(--green);border-radius:2px}
+h1{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:clamp(2.1rem,5vw,3.6rem);font-weight:800;line-height:1.05;letter-spacing:-.02em;margin-bottom:16px}
+.lead{color:var(--mute);font-size:1.12rem;max-width:620px;margin-bottom:28px}
+.more{margin-top:22px;color:var(--mute)}
+.more a{color:var(--green);font-weight:700}
+.more a:hover{text-decoration:underline}
+footer{border-top:1px solid var(--line);padding:50px 0 30px;color:var(--mute);font-size:.9rem}
+footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:30px;margin-bottom:34px}
+footer h5{color:#fff;margin-bottom:12px;font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:1rem;font-weight:700}
+footer a{display:block;margin-bottom:8px}
+footer a:hover{color:var(--green)}
+@media(max-width:700px){footer .cols{grid-template-columns:1fr 1fr}}
+</style>
 </head>
-<body></body>
+<body>
+<script src="/site-notice.js"></script>
+<nav><div class="wrap">
+  <a class="logo" href="/">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00E0A0"/><stop offset="1" stop-color="#007a56"/></linearGradient></defs><path d="M4 4h9l7 10 7-10h9L25 20l11 16h-9l-7-10-7 10H4l11-16z" fill="url(#lg)"/><path d="M20 15l1.6 3.4L25 20l-3.4 1.6L20 25l-1.6-3.4L15 20l3.4-1.6z" fill="#fff"/></svg>
+    Xylora Digital
+  </a>
+  <div class="links" id="links">
+    <a href="/">Home</a><a href="/services">Services</a><a href="/agent-ready">Agent-Ready</a><a href="/services/ai-website-assistant">AI Assistant</a><a href="/calculators">Calculators</a><a href="/portfolio">Work</a><a href="/about">About</a><a href="/contact" class="l-enq">Enquire</a><a href="/blog">Blog</a>
+  </div>
+  <div style="display:flex;gap:14px;align-items:center">
+    <a class="btn btn-g btn-enq" href="/contact">Enquire</a>
+    <a class="btn btn-p" href="/book" target="_blank" rel="noopener" style="padding:9px 18px;font-size:.88rem">Book a Call</a>
+    <button class="burger" aria-label="Menu" onclick="document.getElementById('links').classList.toggle('open')">☰</button>
+  </div>
+</div></nav>
+<main>
+  <div class="wrap">
+    <p class="eyebrow">404</p>
+    <h1>Page not found</h1>
+    <p class="lead">This page doesn’t exist or has moved. The rest of the site is right where you left it.</p>
+    <a class="btn btn-p" href="/">Back to the homepage</a>
+    <p class="more">Or try <a href="/services">Services</a>, <a href="/pricing">Pricing</a>, <a href="/faq">FAQ</a> or <a href="/contact">Contact</a>.</p>
+  </div>
+</main>
+<footer><div class="wrap">
+  <div class="cols">
+    <div><div class="logo" style="margin-bottom:12px;color:#fff">Xylora Digital</div><p>Websites, AI tools and automation for local businesses. Built with AI, checked by our team. Serving the Blue Mountains, Sydney, Western Sydney &amp; surrounds.</p></div>
+    <div><h5>Services</h5><a href="/services/marketing#websites">Websites</a><a href="/services/marketing#seo">SEO</a><a href="/services/ai-website-assistant">AI Assistant</a><a href="/services/software-apps">Apps &amp; Software</a></div>
+    <div><h5>Company</h5><a href="/#how-we-use-ai">How we use AI</a><a href="/portfolio">Work</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/blog">Blog</a><a href="/newsletter">Newsletter</a><a href="/pricing">Pricing</a><a href="/faq">FAQ</a></div>
+    <div><h5>Get in touch</h5><a href="/book" target="_blank" rel="noopener">Book a call</a><a href="mailto:hello@xyloradigital.com">hello@xyloradigital.com</a><a href="tel:0490393579">0490 393 579</a></div>
+  </div>
+  <p>© 2026 Xylora Digital.</p>
+</div></footer>
+</body>
 </html>
