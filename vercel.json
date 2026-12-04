@@ -86,6 +86,7 @@
     { "source": "/blog/", "destination": "/blog/index.html" },
     { "source": "/blog/:slug", "destination": "/blog/:slug/index.html" },
     { "source": "/blog/:slug/", "destination": "/blog/:slug/index.html" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/favicon.ico", "destination": "/favicon-32.png" },
+    { "source": "/favicon.png", "destination": "/favicon-32.png" }
   ]
 }
