@@ -43,3 +43,11 @@ An appointment is recommended, but you can call us directly during these hours.
 - Book a free call: https://xyloradigital.com/book
 - Free AI Check (about a minute): https://xyloradigital.com/ai-check
 - Website: https://xyloradigital.com
+
+<!-- blog:start -->
+## Recent posts
+- No posts yet.
+
+All posts: https://xyloradigital.com/blog
+RSS feed: https://xyloradigital.com/blog/rss.xml
+<!-- blog:end -->
