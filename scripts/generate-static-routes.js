@@ -40,15 +40,14 @@ const SITE_ORIGIN = 'https://xyloradigital.com';
 
 /*
  * Vercel only auto-resolves a directory's index.html for a trailing-slash
- * request (e.g. /services/seo/). The no-slash form actually used
- * everywhere on this site (ROUTES paths, sitemap.xml, every internal
- * link) falls straight through to the SPA catch-all rewrite instead of
- * the generated static file — confirmed by hand on a preview deployment.
- * So vercel.json needs an explicit rewrite per route (both forms) ahead
- * of the catch-all. This check fails the build loudly if a route in
- * ROUTES doesn't have a matching pair of rewrites, so a future route
- * added to ROUTES without updating vercel.json can't silently ship
- * without this fix applying to it.
+ * request (e.g. /about/). The no-slash form used by ROUTES, the sitemap
+ * and internal links does not, so vercel.json needs an explicit rewrite
+ * per route (both forms) to that route's generated index.html. There is
+ * no catch-all rewrite to index.html: a path that is not a real file or
+ * one of these rewrites must 404 via /404.html. This check fails the build
+ * loudly if a route in ROUTES doesn't have a matching pair of rewrites, so
+ * a future route added to ROUTES without updating vercel.json can't ship
+ * as a 404.
  */
 function assertRewritesCoverRoutes(routes, nonHomeKeys) {
   const vercelConfig = JSON.parse(fs.readFileSync(VERCEL_JSON_PATH, 'utf8'));
@@ -67,7 +66,7 @@ function assertRewritesCoverRoutes(routes, nonHomeKeys) {
       'generate-static-routes: vercel.json is missing explicit rewrites for: ' +
       missing.join(', ') +
       '. Add a rewrite for each (both with and without a trailing slash) ' +
-      'pointing at its generated <path>/index.html, ahead of the catch-all rewrite.'
+      'pointing at its generated <path>/index.html. Do not add a catch-all rewrite to index.html.'
     );
   }
 }
@@ -125,7 +124,7 @@ function extractBalancedBlock(source, marker) {
  * Site-wide notice: every generated route gets the shared banner script
  * (/site-notice.js) as the first thing inside <body>, so the notice lives in
  * one file instead of being pasted into each template. The pages this build
- * doesn't generate (index.html, agent-ready/, agent-ready/terms/) include the
+ * doesn't generate (index.html, agent-ready/, agent-ready/terms/, 404.html) include the
  * same line by hand. Skipped if a template already includes it.
  */
 const SITE_NOTICE_TAG = '<script src="/site-notice.js"></script>';
@@ -190,6 +189,83 @@ function replaceOrThrow(html, regex, replacement, label) {
   return html.replace(regex, replacement);
 }
 
+// One <h1> per URL. /services and its subpages share pages/services.html, so the
+// shared file keeps every section heading as an <h2> and this step promotes only
+// the heading for the route being written. Category headings are filled in here
+// because renderCat() otherwise injects them in the browser. Copy matches GROUPS
+// in pages/services.html.
+const SERVICE_H1_SWAP = {
+  services: '<h2>Everything you need to win more customers.</h2>',
+  'service-ai-website-assistant': '<h2>A front desk that never sleeps.</h2>',
+  calculators: '<h2>Put numbers on it.</h2>',
+};
+const SERVICE_CATEGORY_H1 = {
+  'service-marketing': {
+    title: 'Marketing',
+    lead: 'Get found and get your business online.',
+  },
+  'service-ai-automation': {
+    title: 'AI &amp; Automation',
+    lead: 'AI handles the replies, follow-ups and admin. We set it up and keep watch.',
+  },
+  'service-software-apps': {
+    title: 'Software &amp; Apps',
+    lead: 'Built with AI assistance. Scoped, checked and supported by our team.',
+  },
+};
+const SINGLE_H1_ROUTES = new Set([
+  'services',
+  'service-marketing',
+  'service-ai-automation',
+  'service-software-apps',
+  'service-ai-website-assistant',
+  'calculators',
+  'portfolio',
+  'about',
+  'contact',
+  'pricing',
+  'faq',
+]);
+
+function applyServicePageH1(html, routeKey) {
+  const from = SERVICE_H1_SWAP[routeKey];
+  if (from) {
+    if (!html.includes(from)) {
+      throw new Error('generate-static-routes: expected heading not found for ' + routeKey);
+    }
+    const to = from.replace('<h2>', '<h1>').replace('</h2>', '</h1>');
+    return html.replace(from, to);
+  }
+
+  const category = SERVICE_CATEGORY_H1[routeKey];
+  if (category) {
+    const marker = '<div id="sgrid"></div>';
+    const hits = html.split(marker).length - 1;
+    if (hits !== 1) {
+      throw new Error('generate-static-routes: expected one #sgrid for ' + routeKey + ', found ' + hits);
+    }
+    const block =
+      '<div id="sgrid"><div class="rv"><div class="eyebrow">Services</div><h1>' +
+      category.title +
+      '</h1><p class="lead">' +
+      category.lead +
+      '</p></div></div>';
+    return html.replace(marker, block);
+  }
+
+  return html;
+}
+
+function assertSingleH1(html, routeKey) {
+  if (SINGLE_H1_ROUTES.has(routeKey)) {
+    const count = (html.match(/<h1[\s>]/g) || []).length;
+    if (count !== 1) {
+      throw new Error('generate-static-routes: ' + routeKey + ' should have exactly one <h1>, found ' + count);
+    }
+  }
+  return html;
+}
+
 function buildRouteHtml(baseHtml, route, faqSchema) {
   const canonicalUrl = SITE_ORIGIN + route.path;
   const title = escapeHtmlText(route.title);
@@ -244,7 +320,10 @@ function main() {
     const PAGE_ALIAS = { 'service-marketing': 'services', 'service-ai-automation': 'services', 'service-software-apps': 'services', 'service-ai-website-assistant': 'services', 'calculators': 'services' };
     const standalonePath = path.join(ROOT, 'pages', (PAGE_ALIAS[key] || key) + '.html');
     const routeBase = fs.existsSync(standalonePath) ? fs.readFileSync(standalonePath, 'utf8') : baseHtml;
-    const outHtml = injectSiteNotice(buildRouteHtml(routeBase, route, faqSchemaByPage[key]));
+    const outHtml = assertSingleH1(
+      applyServicePageH1(injectSiteNotice(buildRouteHtml(routeBase, route, faqSchemaByPage[key])), key),
+      key
+    );
 
     const relDir = route.path.replace(/^\/+/, '');
     const outDir = path.join(ROOT, relDir);
