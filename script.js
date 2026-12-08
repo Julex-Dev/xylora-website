@@ -5,8 +5,8 @@ const ROUTES = {
   'home': {
     path: '/',
     nav: 'home',
-    title: 'Digital Marketing Sydney | Xylora Digital',
-    desc: 'Looking for digital marketing in Sydney? Xylora Digital offers expert digital marketing consultancy to boost visibility, generate leads and grow your business.'
+    title: 'Xylora Digital | Websites, SEO & AI for Local Businesses',
+    desc: 'Xylora Digital builds websites, AI tools and software for small businesses in the Blue Mountains, Sydney and Western Sydney. Websites from $50.'
   },
   'services': {
     path: '/services',
@@ -18,31 +18,31 @@ const ROUTES = {
     path: '/dental-seo',
     nav: null,
     title: 'SEO for Dentists in Sydney | Xylora Digital',
-    desc: 'Xylora Digital helps Sydney dental practices improve online visibility, attract relevant local searches and generate more patient enquiries with tailored dental SEO strategies.'
+    desc: 'Xylora Digital helps Sydney dental practices improve local search visibility and get found by people looking for a dentist.'
   },
   'spa-seo': {
     path: '/spa-seo',
     nav: null,
     title: 'SEO for Spas in Sydney | Xylora Digital',
-    desc: 'Xylora Digital helps Sydney spas strengthen search visibility, attract relevant local customers and generate more booking opportunities with tailored SEO for spas strategies.'
+    desc: 'Xylora Digital helps Sydney spas improve local search visibility and get found by people looking for a spa near them.'
   },
   'real-estate-seo': {
     path: '/real-estate-seo',
     nav: null,
     title: 'SEO for Real Estate in Sydney | Xylora Digital',
-    desc: 'Xylora Digital helps Sydney real estate businesses improve search visibility, attract relevant property searches and generate more qualified enquiries with tailored real estate SEO strategies.'
+    desc: 'Xylora Digital helps Sydney real estate businesses improve local search visibility and get found by people searching for property help.'
   },
   'lawyer-seo': {
     path: '/lawyer-seo',
     nav: null,
     title: 'Law Firm SEO Services in Sydney | Xylora Digital',
-    desc: 'Xylora Digital provides tailored SEO services for Sydney law firms to improve search visibility, attract relevant visitors and turn more searches into genuine client enquiries.'
+    desc: 'Xylora Digital helps Sydney law firms improve local search visibility and get found by people looking for legal help.'
   },
   'digital-marketing-blue-mountains': {
     path: '/digital-marketing-blue-mountains',
     nav: null,
     title: 'Digital Marketing Agency in Blue Mountains | Xylora Digital',
-    desc: 'Xylora Digital helps Blue Mountains businesses grow with SEO, websites, AI, automation and digital marketing built to increase visibility, capture leads and reduce manual admin work.'
+    desc: 'SEO, websites, AI and digital marketing for Blue Mountains businesses, from Xylora Digital in Springwood NSW. Book a free Discovery Call.'
   },
   'portfolio': {
     path: '/portfolio',
@@ -77,14 +77,14 @@ const ROUTES = {
   'service-ai-website-assistant': {
     path: '/services/ai-website-assistant',
     nav: 'services',
-    title: 'AI Website Assistant — A Front Desk That Never Sleeps | Xylora Digital',
-    desc: 'An AI chatbot for your website that answers questions, qualifies enquiries and captures leads, and always tells visitors it is an AI. Try the demo and the calculator.'
+    title: 'AI Website Assistant | Xylora Digital',
+    desc: 'An AI chatbot for your website that answers questions, qualifies enquiries and captures leads. It always tells visitors it is an AI.'
   },
   'calculators': {
     path: '/calculators',
     nav: 'services',
-    title: 'Calculators — Missed Enquiries, Website Value, Time Back | Xylora Digital',
-    desc: 'Four quick calculators for missed enquiries, website value, time back and payback. Plain maths using your own figures: illustrative estimates, not promises of results.'
+    title: 'Calculators: Website Value & Time Back | Xylora Digital',
+    desc: 'Four quick calculators for missed enquiries, website value, time back and payback. Illustrative estimates using your own figures, not promises.'
   },
   'contact': {
     path: '/contact',
@@ -95,13 +95,13 @@ const ROUTES = {
   'audit': {
     path: '/website-review',
     nav: null,
-    title: 'Free Website Review — See Where Customers Slip Through | Xylora Digital',
+    title: 'Free Website Review | Xylora Digital',
     desc: 'A thorough, no-obligation review of your website and online presence, showing exactly where enquiries are being lost.'
   },
   'newsletter': {
     path: '/newsletter',
     nav: 'newsletter',
-    title: 'The Xylora Digest — AI Newsletter for Business Leaders | Xylora Digital',
+    title: 'The Xylora Digest: Free AI Newsletter | Xylora Digital',
     desc: 'The Xylora Digest is a free AI newsletter for Australian business leaders — weekly executive AI insights and a fortnightly curated tech wrap-up. Subscribe free.'
   },
   'newsletter-archive': {
@@ -121,6 +121,12 @@ const ROUTES = {
     nav: 'faq',
     title: 'FAQ — Contracts, Ownership, AI and Cost | Xylora Digital',
     desc: 'Straight answers on who you work with, contracts, owning your website, how much it costs and where Xylora uses AI.'
+  },
+  'web-design-springwood': {
+    path: '/web-design-springwood',
+    nav: null,
+    title: 'Website Design in Springwood NSW | Xylora Digital',
+    desc: 'Websites for Springwood and Blue Mountains small businesses, from $50. Based in Springwood, no shopfront. Book a free Discovery Call.'
   }
 };
 
