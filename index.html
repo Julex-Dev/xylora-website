@@ -605,7 +605,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="wrap">
     <div>
       <div class="pill"><span class="dot"></span> Blue Mountains, Sydney, Western Sydney &amp; Surrounds</div>
-      <h1 aria-label="Get found. Get chosen. Get booked."><div class="gl" aria-hidden="true"><span class="gt">Get</span><span class="wd"></span></div><div class="gl" aria-hidden="true"><span class="gt">Get</span><span class="wd"></span></div><div class="gl" aria-hidden="true"><span class="gt">Get</span><span class="wd"></span></div></h1>
+      <h1 aria-label="Get found. Get chosen. Get booked."><div class="gl" aria-hidden="true"><span class="gt">Get</span><span class="wd"> found.</span></div> <div class="gl" aria-hidden="true"><span class="gt">Get</span><span class="wd"> chosen.</span></div> <div class="gl" aria-hidden="true"><span class="gt">Get</span><span class="wd"> booked.</span></div></h1>
       <p class="hero-lead">Xylora builds <span class="rot"><span id="rotw">AI assistants</span></span><br>for local small businesses.</p>
       <div style="display:flex;gap:14px;flex-wrap:wrap">
         <a class="btn btn-p" href="/book" target="_blank" rel="noopener">Book a Free Discovery Call →</a>
@@ -742,14 +742,14 @@ requestAnimationFrame(loop)})()})();
 /* hero slogan: decode transition + background shockwave */
 const GETS=[['found','seen','spotted','noticed','ranked','discovered','recommended','remembered'],['chosen','picked','trusted','preferred','shortlisted','rated','backed','loved'],['booked','called','quoted','hired','paid','rebooked','referred']];
 const GL='abcdefghijklmnopqrstuvwxyz#%*+=/?';
-$$('.gl').forEach((gl,k)=>{const el=gl.querySelector('.wd'),gt=gl.querySelector('.gt'),ws=GETS[k];let i=0,busy=false;el.textContent=ws[0]+'.';
+$$('.gl').forEach((gl,k)=>{const el=gl.querySelector('.wd'),gt=gl.querySelector('.gt'),ws=GETS[k];let i=0,busy=false;const word=w=>' '+w+'.';el.textContent=word(ws[0]);
 const place=()=>{el.style.left=(gt.offsetWidth+parseFloat(getComputedStyle(gt).marginRight))+'px'};place();(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(place);addEventListener('resize',place);
 function morph(from,to){busy=true;const L=Math.max(from.length,to.length),t0=performance.now(),at=Array.from({length:L},(_,n)=>150+n*55+Math.random()*90);
 el.classList.remove('shk');void el.offsetWidth;el.classList.add('shk');
 const cr=$('#net').getBoundingClientRect(),wr=el.getBoundingClientRect();window.__pulse&&window.__pulse(wr.left+wr.width/2-cr.left,wr.top+wr.height/2-cr.top);
 (function f(now){const t=now-t0;let out='',done=true;
 for(let n=0;n<L;n++){if(t>=at[n]){out+=to[n]||''}else{done=false;const c=n<Math.max(from.length,to.length)?GL[Math.floor(Math.random()*GL.length)]:'';out+='<i class="sc">'+c+'</i>'}}
-el.innerHTML=out+'.';if(!done)requestAnimationFrame(f);else{el.textContent=to+'.';busy=false}})(t0)}
+el.innerHTML=' '+out+'.';if(!done)requestAnimationFrame(f);else{el.textContent=word(to);busy=false}})(t0)}
 if(!reduce)setTimeout(()=>setInterval(()=>{if(busy)return;const from=ws[i];i=(i+1)%ws.length;morph(from,ws[i])},3000),2400+k*700)});
 
 /* reveal + counters */
