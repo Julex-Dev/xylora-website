@@ -47,7 +47,7 @@ An appointment is recommended, but you can call us directly during these hours.
 
 <!-- blog:start -->
 ## Recent posts
-- No posts yet.
+- [What a Blue Mountains small business actually needs on its website](https://xyloradigital.com/blog/what-a-blue-mountains-small-business-needs-on-its-website) (2026-12-14): A plain checklist for Blue Mountains small businesses: what your website needs so locals can find you, trust you and get in touch.
 
 All posts: https://xyloradigital.com/blog
 RSS feed: https://xyloradigital.com/blog/rss.xml
