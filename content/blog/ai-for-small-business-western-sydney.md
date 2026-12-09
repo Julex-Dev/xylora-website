@@ -1,5 +1,6 @@
 ---
 title: "AI for small business in Western Sydney: five practical things to try"
+seoTitle: "AI for Western Sydney Small Businesses | Xylora Digital"
 description: "Five practical ways a Western Sydney small business can use AI, what each can get wrong, and where a person still needs to check the work."
 date: 2026-12-17
 author: Julian McWilliam
