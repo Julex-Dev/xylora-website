@@ -18,8 +18,8 @@
   --line:rgba(255,255,255,.09); --text:#EEF3F0; --mute:#9AA8A1; --glow:rgba(0,179,126,.35);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{color-scheme:dark}
-body{background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
+html{color-scheme:dark;overflow-x:clip}
+body{overflow-x:clip;background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:1160px;margin:0 auto;padding:0 22px}
 nav{position:sticky;top:0;z-index:100;backdrop-filter:blur(16px);background:rgba(13,15,14,.7);border-bottom:1px solid var(--line)}
@@ -55,6 +55,10 @@ footer h5{color:#fff;margin-bottom:12px;font-family:'Bricolage Grotesque',system
 footer a{display:block;margin-bottom:8px}
 footer a:hover{color:var(--green)}
 @media(max-width:700px){footer .cols{grid-template-columns:1fr 1fr}}
+footer .footer-areas{margin:4px 0 28px;max-width:100%;min-width:0}
+footer .footer-areas h5{color:#fff;margin:0 0 12px;font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:1rem;font-weight:700}
+footer .footer-areas-nav{display:flex;flex-wrap:wrap;gap:8px 14px;max-width:100%;min-width:0}
+footer .footer-areas-nav a{display:inline;margin:0;white-space:normal;max-width:100%;min-width:0;overflow-wrap:anywhere;flex:0 1 auto}
 </style>
 </head>
 <body>
@@ -88,6 +92,20 @@ footer a:hover{color:var(--green)}
     <div><h5>Services</h5><a href="/services/marketing#websites">Websites</a><a href="/services/marketing#seo">SEO</a><a href="/services/ai-website-assistant">AI Assistant</a><a href="/services/software-apps">Apps &amp; Software</a></div>
     <div><h5>Company</h5><a href="/#how-we-use-ai">How we use AI</a><a href="/portfolio">Work</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/blog">Blog</a><a href="/newsletter">Newsletter</a><a href="/pricing">Pricing</a><a href="/faq">FAQ</a></div>
     <div><h5>Get in touch</h5><a href="/book" target="_blank" rel="noopener">Book a call</a><a href="mailto:hello@xyloradigital.com">hello@xyloradigital.com</a><a href="tel:0490393579">0490 393 579</a></div>
+  </div>
+  <div class="footer-areas">
+    <h5>Services and areas</h5>
+    <nav class="footer-areas-nav" aria-label="Services and areas">
+      <a href="/services/marketing">Websites &amp; SEO</a>
+      <a href="/services/ai-automation">AI &amp; automation</a>
+      <a href="/digital-marketing-blue-mountains">Digital marketing in the Blue Mountains</a>
+      <a href="/dental-seo">SEO for dentists</a>
+      <a href="/spa-seo">SEO for spas</a>
+      <a href="/real-estate-seo">SEO for real estate</a>
+      <a href="/lawyer-seo">SEO for law firms</a>
+      <a href="/website-review">Free website review</a>
+      <a href="/web-design-springwood">Springwood</a>
+    </nav>
   </div>
   <p>© 2026 Xylora Digital.</p>
 </div></footer>

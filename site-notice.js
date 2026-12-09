@@ -73,6 +73,9 @@
       '<button type="button" class="xsn-close" aria-label="Close site notice">&times;</button>' +
     '</div>';
 
+  var slot = document.getElementById('site-notice-slot');
+  if (slot) slot.remove();
+
   document.body.insertBefore(banner, document.body.firstChild);
   root.classList.add('has-site-notice');
 
