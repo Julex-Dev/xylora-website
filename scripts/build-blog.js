@@ -21,6 +21,8 @@
  *
  * Every post needs: title, description, date (YYYY-MM-DD), author, tags.
  * Optional: cover (path relative to content/blog/), coverAlt, updated, slug.
+ * A post with no cover uses /images/blog-og.png for og:image, twitter:image
+ * and the Article image. Setting cover replaces that for the post.
  * The build fails loudly on a missing field, a bad date or a duplicate slug,
  * so a broken post can't ship silently.
  */
@@ -49,6 +51,10 @@ const BUSINESS_ID = SITE + '/#business';
 const LLMS_RECENT_COUNT = 10;
 const IMG_WIDTHS = [640, 1280];
 const OG_SIZE = { width: 1200, height: 630 };
+// Social card when a post has no cover. A cover in the post's frontmatter
+// still replaces this for that post's og:image, twitter:image and Article image.
+const DEFAULT_SHARE_IMAGE = SITE + '/images/blog-og.png';
+const DEFAULT_SHARE_ALT = 'Xylora Digital Blog';
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 // ---------- small helpers ----------
@@ -74,7 +80,40 @@ function toIsoDate(value, field, file) {
 
 const displayDate = (iso) =>
   new Date(iso + 'T00:00:00Z').toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-const rfc822 = (iso) => new Date(iso + 'T00:00:00+10:00').toUTCString();
+
+// Minutes east of UTC for Australia/Sydney at this instant (600 or 660).
+function sydneyOffsetMinutes(date) {
+  const dtf = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Australia/Sydney',
+    hour12: false,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
+  const map = {};
+  for (const part of dtf.formatToParts(date)) {
+    if (part.type !== 'literal') map[part.type] = part.value;
+  }
+  // Some ICU builds report midnight as hour 24.
+  const hour = map.hour === '24' ? 0 : Number(map.hour);
+  const asUtc = Date.UTC(+map.year, +map.month - 1, +map.day, hour, +map.minute, +map.second);
+  return Math.round((asUtc - date.getTime()) / 60000);
+}
+
+// RSS dates are local midnight in Sydney, so summer dates use +11:00 (AEDT)
+// and winter dates use +10:00 (AEST). The clocks change at 2am, so midnight
+// on a changeover day still uses the offset from before the change.
+const rfc822 = (iso) => {
+  const utcMidnight = Date.parse(iso + 'T00:00:00Z');
+  let offset = sydneyOffsetMinutes(new Date(utcMidnight + 3 * 60 * 60 * 1000));
+  let instant = new Date(utcMidnight - offset * 60000);
+  offset = sydneyOffsetMinutes(instant);
+  instant = new Date(utcMidnight - offset * 60000);
+  return instant.toUTCString();
+};
 
 function readingMinutes(markdown) {
   const words = markdown.replace(/```[\s\S]*?```/g, ' ').split(/\s+/).filter(Boolean).length;
@@ -318,7 +357,8 @@ ${items}
 
 function postPageHtml(template, post, bodyHtml, businessLd) {
   const pageTitle = `${post.title} | Xylora Digital`;
-  const image = post.coverImg ? post.coverImg.ogUrl : null;
+  const image = post.coverImg ? post.coverImg.ogUrl : DEFAULT_SHARE_IMAGE;
+  const imageAlt = post.coverImg ? post.coverAlt : DEFAULT_SHARE_ALT;
   const modified = post.updated || post.date;
 
   const articleMeta = [
@@ -383,7 +423,7 @@ ${bodyHtml}
       description: post.description,
       url: post.url,
       image,
-      imageAlt: post.coverAlt,
+      imageAlt,
       extra: articleMeta,
     }),
     BUSINESS_JSONLD: businessLd,
