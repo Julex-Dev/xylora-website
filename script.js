@@ -11,7 +11,7 @@ const ROUTES = {
   'services': {
     path: '/services',
     nav: 'services',
-    title: 'Services — Websites, SEO, AI Assistants & Software | Xylora Digital',
+    title: 'Services: Websites, SEO, AI & Software | Xylora Digital',
     desc: 'Websites, SEO, an AI website assistant and custom software for local small businesses. We say plainly where AI does the work and where our team steps in.'
   },
   'dental-seo': {
@@ -83,7 +83,7 @@ const ROUTES = {
   'calculators': {
     path: '/calculators',
     nav: 'services',
-    title: 'Calculators: Website Value & Time Back | Xylora Digital',
+    title: 'Calculators: Missed Enquiries, Website Value & Time Back',
     desc: 'Four quick calculators for missed enquiries, website value, time back and payback. Illustrative estimates using your own figures, not promises.'
   },
   'contact': {

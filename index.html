@@ -424,6 +424,13 @@ footer .footer-areas{margin:4px 0 28px;max-width:100%;min-width:0}
 footer .footer-areas h5{color:#fff;margin:0 0 12px;font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:1rem;font-weight:700}
 footer .footer-areas-nav{display:flex;flex-wrap:wrap;gap:8px 14px;max-width:100%;min-width:0}
 footer .footer-areas-nav a{display:inline;margin:0;white-space:normal;max-width:100%;min-width:0;overflow-wrap:anywhere;flex:0 1 auto}
+/* In-flow copy of the site notice. It holds the hero in place until the deferred banner script swaps in the fixed notice. */
+.xsn-slot{position:relative;background:#0D0F0E;color:#E9EEEB;border-bottom:2px solid #E8A020;font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.xsn-slot .xsn-inner{position:relative;max-width:1200px;margin:0 auto;padding:9px 52px;text-align:center;font-size:14px;line-height:1.5;font-weight:400;letter-spacing:0}
+.xsn-slot .xsn-text{margin:0}
+.xsn-slot .xsn-link{color:#00B37E;font-weight:500;text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
+.xsn-slot .xsn-close{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;padding:0;background:none;border:0;color:#9AA8A1}
+@media(max-width:680px){.xsn-slot .xsn-inner{padding:8px 46px 8px 16px;font-size:13px;text-align:left}.xsn-slot .xsn-close{right:6px}}
 </style>
 <style id="widget-theme-inline">
 .xw-toggle{background:#00B37E!important;box-shadow:0 10px 36px -6px rgba(0,179,126,.45),0 0 0 1px rgba(255,255,255,.08)!important}
@@ -611,6 +618,12 @@ footer .footer-areas-nav a{display:inline;margin:0;white-space:normal;max-width:
 </script>
 </head>
 <body>
+<div id="site-notice-slot" class="xsn-slot" aria-hidden="true">
+  <div class="xsn-inner">
+    <p class="xsn-text">We’re currently reviewing and updating our services. Some details on this site may change. For anything you’d like to know, email <a class="xsn-link" href="mailto:hello@xyloradigital.com">hello@xyloradigital.com</a>.</p>
+    <span class="xsn-close" aria-hidden="true">&times;</span>
+  </div>
+</div>
 <script src="/site-notice.js" defer></script>
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KQ7TQ2SZ"
