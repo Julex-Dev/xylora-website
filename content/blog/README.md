@@ -28,7 +28,8 @@ Every `.md` file in this folder becomes a post on the site at `/blog/<file-name>
 
 | Field | Required | Notes |
 | --- | --- | --- |
-| `title` | Yes | Post title. The page title tag becomes "Title \| Xylora Digital". Wrap it in quotes if it has a colon. |
+| `title` | Yes | Post title, shown as the page's H1 and in the blog list. Without `seoTitle`, the title tag becomes "Title \| Xylora Digital". Wrap it in quotes if it has a colon. |
+| `seoTitle` | No | Full browser and social title. Used verbatim for the `<title>` tag, `og:title` and `twitter:title`, with no " \| Xylora Digital" suffix added. The H1 stays `title`. |
 | `description` | Yes | Used for the meta description, social cards and the blog list. Keep it under about 155 characters. |
 | `date` | Yes | Publish date as `YYYY-MM-DD`. Posts are listed newest first. |
 | `author` | Yes | Name shown on the post and in the Article schema. |

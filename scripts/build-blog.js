@@ -20,7 +20,9 @@
  * index.html so the business details stay in one place.
  *
  * Every post needs: title, description, date (YYYY-MM-DD), author, tags.
- * Optional: cover (path relative to content/blog/), coverAlt, updated, slug.
+ * Optional: cover (path relative to content/blog/), coverAlt, updated, slug, seoTitle.
+ * seoTitle, when set, is the full <title>, og:title and twitter:title, verbatim.
+ * Otherwise the title tag is "Title | Xylora Digital". The H1 is always title.
  * A post with no cover uses /images/blog-og.png for og:image, twitter:image
  * and the Article image. Setting cover replaces that for the post.
  * The build fails loudly on a missing field, a bad date or a duplicate slug,
@@ -206,6 +208,7 @@ async function loadPosts() {
       file,
       slug,
       title: String(data.title),
+      seoTitle: data.seoTitle != null && String(data.seoTitle).trim() !== '' ? String(data.seoTitle).trim() : null,
       description: String(data.description),
       date: toIsoDate(data.date, 'date', file),
       updated: data.updated ? toIsoDate(data.updated, 'updated', file) : null,
@@ -356,7 +359,7 @@ ${items}
 }
 
 function postPageHtml(template, post, bodyHtml, businessLd) {
-  const pageTitle = `${post.title} | Xylora Digital`;
+  const pageTitle = post.seoTitle || `${post.title} | Xylora Digital`;
   const image = post.coverImg ? post.coverImg.ogUrl : DEFAULT_SHARE_IMAGE;
   const imageAlt = post.coverImg ? post.coverAlt : DEFAULT_SHARE_ALT;
   const modified = post.updated || post.date;
