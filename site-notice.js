@@ -14,6 +14,17 @@
  * down by exactly that amount. Closing it (×) hides it on the current page
  * only; it shows again on reload or on the next page.
  */
+
+/* Holiday closure notice (Dec 2026 – Jan 2027). Separate from the banner
+ * below; it switches itself off on 4 Jan. Remove this block when retiring it. */
+(function () {
+  if (window.__xyHolidayNotice || document.querySelector('script[src="/holiday-notice.js"]')) return;
+  var s = document.createElement('script');
+  s.src = '/holiday-notice.js';
+  s.defer = true;
+  (document.head || document.documentElement).appendChild(s);
+})();
+
 (function () {
   'use strict';
 
