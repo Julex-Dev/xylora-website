@@ -116,8 +116,8 @@
           '<p>We’re back to normal hours on 4 January. You can still send an enquiry, book a call or email ' +
             '<a href="mailto:' + EMAIL + '">' + EMAIL + '</a> while we’re away. ' +
             'We’ll check messages now and then, and reply to everything once we’re back.</p>' +
-          '<p class="xhn-small"><b>Existing clients:</b> if something urgent comes up, email us with ' +
-            '“URGENT” in the subject line.</p>' +
+          '<p class="xhn-small"><b>Existing clients:</b> need something during the break? Call Julian directly on ' +
+            '<a href="tel:0490393579">0490 393 579</a>. That’s the quickest way to reach us.</p>' +
         '</div>' +
         '<button type="button" class="xhn-ok">Got it</button>' +
       '</div>';
