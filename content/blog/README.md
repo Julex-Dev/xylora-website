@@ -12,7 +12,7 @@ Every `.md` file in this folder becomes a post on the site at `/blog/<file-name>
    title: "How to get more Google reviews"
    description: "One or two sentences, about 150 characters. Shown on the blog page and in Google results."
    date: 2026-12-10
-   author: Julian McWilliam
+   author: Julian Rothery McWilliam
    tags: [google, reviews, local seo]
    cover: images/google-reviews.jpg
    coverAlt: "A phone showing a five-star Google review"
