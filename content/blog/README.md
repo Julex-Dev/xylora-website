@@ -28,12 +28,13 @@ Every `.md` file in this folder becomes a post on the site at `/blog/<file-name>
 
 | Field | Required | Notes |
 | --- | --- | --- |
-| `title` | Yes | Post title. The page title tag becomes "Title \| Xylora Digital". Wrap it in quotes if it has a colon. |
+| `title` | Yes | Post title, shown as the page's H1 and in the blog list. Without `seoTitle`, the title tag becomes "Title \| Xylora Digital". Wrap it in quotes if it has a colon. |
+| `seoTitle` | No | Full browser and social title. Used verbatim for the `<title>` tag, `og:title` and `twitter:title`, with no " \| Xylora Digital" suffix added. The H1 stays `title`. |
 | `description` | Yes | Used for the meta description, social cards and the blog list. Keep it under about 155 characters. |
 | `date` | Yes | Publish date as `YYYY-MM-DD`. Posts are listed newest first. |
 | `author` | Yes | Name shown on the post and in the Article schema. |
 | `tags` | Yes | A list, for example `[seo, websites]`. |
-| `cover` | No | Path to an image in `images/`, for example `images/my-cover.jpg`. Shown on the blog page, at the top of the post, and on social shares. |
+| `cover` | No | Path to an image in `images/`, for example `images/my-cover.jpg`. Shown on the blog page, at the top of the post, and on social shares. Leave it out and shares use the site image at `/images/blog-og.png`. Set `cover` when this post should use its own image. |
 | `coverAlt` | No | Describes the cover image for screen readers. Defaults to the title. |
 | `updated` | No | `YYYY-MM-DD` if you make a meaningful edit later. |
 | `slug` | No | Overrides the URL if you don't want to use the file name. |
