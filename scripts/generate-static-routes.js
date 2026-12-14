@@ -225,6 +225,7 @@ const SINGLE_H1_ROUTES = new Set([
   'contact',
   'pricing',
   'faq',
+  'new-year',
 ]);
 
 function applyServicePageH1(html, routeKey) {

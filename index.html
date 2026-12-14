@@ -431,6 +431,19 @@ footer .footer-areas-nav a{display:inline;margin:0;white-space:normal;max-width:
 .xsn-slot .xsn-link{color:#00B37E;font-weight:500;text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
 .xsn-slot .xsn-close{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;padding:0;background:none;border:0;color:#9AA8A1}
 @media(max-width:680px){.xsn-slot .xsn-inner{padding:8px 46px 8px 16px;font-size:13px;text-align:left}.xsn-slot .xsn-close{right:6px}}
+/* New Year banner. Hidden unless the head script adds .ny-banner-on before first paint.
+   In normal flow, directly above the sticky header, so it does not cover the nav. */
+.ny-banner{display:none}
+html.ny-banner-on .ny-banner{display:block;background:#10241c;color:#EEF3F0;border-bottom:1px solid rgba(0,179,126,.5)}
+.ny-banner-inner{max-width:1160px;margin:0 auto;padding:10px 22px;display:flex;align-items:center;justify-content:center;gap:12px 18px;flex-wrap:wrap;text-align:center}
+.ny-banner p{margin:0;max-width:46rem;min-width:0;font-size:.95rem;line-height:1.45}
+.ny-banner .btn{flex:none;min-height:44px}
+.ny-banner a:focus,.ny-banner a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(max-width:680px){
+  .ny-banner-inner{flex-direction:column;align-items:stretch;padding:10px 16px}
+  .ny-banner p{font-size:.9rem}
+  .ny-banner .btn{justify-content:center}
+}
 </style>
 <style id="widget-theme-inline">
 .xw-toggle{background:#00B37E!important;box-shadow:0 10px 36px -6px rgba(0,179,126,.45),0 0 0 1px rgba(255,255,255,.08)!important}
@@ -616,6 +629,40 @@ footer .footer-areas-nav a{display:inline;margin:0;white-space:normal;max-width:
  }
 }
 </script>
+<script>
+/* New Year home banner — edit the dates here only.
+   Shown from START through END, Australia/Sydney, minute precision, inclusive.
+   ?preview-banner=1 forces it on. Hidden by default (no class on <html>).
+   After 18 February 2027, delete this script, the .ny-banner CSS, and the .ny-banner element. */
+(function () {
+  var START = '2026-12-28T00:00';
+  var END = '2027-02-18T23:59';
+  var on = false;
+  try {
+    if (new URLSearchParams(window.location.search).get('preview-banner') === '1') {
+      on = true;
+    } else {
+      var parts = new Intl.DateTimeFormat('en-AU', {
+        timeZone: 'Australia/Sydney',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23'
+      }).formatToParts(new Date());
+      var map = {};
+      for (var i = 0; i < parts.length; i++) map[parts[i].type] = parts[i].value;
+      var hour = map.hour === '24' ? '00' : map.hour;
+      var stamp = map.year + '-' + map.month + '-' + map.day + 'T' + hour + ':' + map.minute;
+      on = stamp >= START && stamp <= END;
+    }
+  } catch (e) {
+    on = false;
+  }
+  if (on) document.documentElement.classList.add('ny-banner-on');
+})();
+</script>
 </head>
 <body>
 <div id="site-notice-slot" class="xsn-slot" aria-hidden="true">
@@ -630,6 +677,13 @@ footer .footer-areas-nav a{display:inline;margin:0;white-space:normal;max-width:
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
 <div id="prog"></div><div id="cursor"></div>
+
+<div class="ny-banner">
+  <div class="ny-banner-inner">
+    <p>🎆 New Year, New Site: websites from $50, plus a free Google profile tune-up. Ends 18 Feb.</p>
+    <a class="btn btn-p btn-s" href="/new-year">See the offer</a>
+  </div>
+</div>
 
 <nav><div class="wrap">
   <a class="logo" href="/">

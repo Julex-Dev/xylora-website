@@ -63,6 +63,8 @@
     { "source": "/pricing/", "destination": "/pricing/index.html" },
     { "source": "/faq", "destination": "/faq/index.html" },
     { "source": "/faq/", "destination": "/faq/index.html" },
+    { "source": "/new-year", "destination": "/new-year/index.html" },
+    { "source": "/new-year/", "destination": "/new-year/index.html" },
     { "source": "/newsletter", "destination": "/newsletter/index.html" },
     { "source": "/newsletter/", "destination": "/newsletter/index.html" },
     { "source": "/newsletter/archive", "destination": "/newsletter/archive/index.html" },

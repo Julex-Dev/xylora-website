@@ -20,6 +20,7 @@ node_modules/
 /web-design-springwood/
 /pricing/
 /faq/
+/new-year/
 
 # Generated at build time by scripts/build-blog.js from content/blog/*.md
 /blog/
