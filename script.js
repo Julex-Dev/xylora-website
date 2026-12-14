@@ -132,7 +132,7 @@ const ROUTES = {
     path: '/new-year',
     nav: null,
     title: 'New Year New Site | Websites from $50 | Xylora Digital',
-    desc: 'Start 2027 with a website that helps you get found, get booked and get chosen. Websites from $50, plus a free Google Business Profile tune-up. Enquire by 18 February 2027.'
+    desc: 'Start 2027 with a website that helps you get found, get booked and get chosen. Websites from $50.'
   }
 };
 

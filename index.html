@@ -433,7 +433,9 @@ footer .footer-areas-nav a{display:inline;margin:0;white-space:normal;max-width:
 @media(max-width:680px){.xsn-slot .xsn-inner{padding:8px 46px 8px 16px;font-size:13px;text-align:left}.xsn-slot .xsn-close{right:6px}}
 /* New Year banner. Hidden unless the head script adds .ny-banner-on before first paint.
    In normal flow, directly above the sticky header, so it does not cover the nav. */
-.ny-banner{display:none}
+/* Above #net (z-index 0, which covers the viewport) so the link can be clicked.
+   Below the sticky nav (z-index 100) and the site notice (z-index 1000). */
+.ny-banner{display:none;position:relative;z-index:1}
 html.ny-banner-on .ny-banner{display:block;background:#10241c;color:#EEF3F0;border-bottom:1px solid rgba(0,179,126,.5)}
 .ny-banner-inner{max-width:1160px;margin:0 auto;padding:10px 22px;display:flex;align-items:center;justify-content:center;gap:12px 18px;flex-wrap:wrap;text-align:center}
 .ny-banner p{margin:0;max-width:46rem;min-width:0;font-size:.95rem;line-height:1.45}
@@ -632,14 +634,17 @@ html.ny-banner-on .ny-banner{display:block;background:#10241c;color:#EEF3F0;bord
 <script>
 /* New Year home banner — edit the dates here only.
    Shown from START through END, Australia/Sydney, minute precision, inclusive.
-   ?preview-banner=1 forces it on. Hidden by default (no class on <html>).
+   ?preview-banner=1 forces it on for previews and localhost only, never on
+   xyloradigital.com or www.xyloradigital.com. Hidden by default (no class on <html>).
    After 18 February 2027, delete this script, the .ny-banner CSS, and the .ny-banner element. */
 (function () {
   var START = '2026-12-28T00:00';
   var END = '2027-02-18T23:59';
   var on = false;
   try {
-    if (new URLSearchParams(window.location.search).get('preview-banner') === '1') {
+    var host = location.hostname;
+    var production = host === 'xyloradigital.com' || host === 'www.xyloradigital.com';
+    if (!production && new URLSearchParams(window.location.search).get('preview-banner') === '1') {
       on = true;
     } else {
       var parts = new Intl.DateTimeFormat('en-AU', {
