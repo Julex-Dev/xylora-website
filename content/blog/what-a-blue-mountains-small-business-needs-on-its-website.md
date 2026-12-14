@@ -3,7 +3,7 @@ title: "What a Blue Mountains small business actually needs on its website"
 seoTitle: "Blue Mountains Small Business Websites | Xylora Digital"
 description: "A plain checklist for Blue Mountains small businesses: what your website needs so locals can find you, trust you and get in touch."
 date: 2026-12-14
-author: Julian McWilliam
+author: Julian Rothery McWilliam
 tags: [websites, local seo, blue mountains, small business]
 # Merge/publish only on or after 14 Dec 2026.
 ---

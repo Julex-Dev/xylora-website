@@ -41,10 +41,14 @@
   var swapReplyTimes = preview || now >= REPLY_SWAP_FROM;
 
   var CSS =
-    '.xhn-note{display:flex;gap:10px;align-items:flex-start;margin:14px 0;padding:10px 14px;' +
+    /* Full-width line so the note sits under the button. The box follows the
+       parent's text-align: centred sections centre it, left-aligned ones don't. */
+    '.xhn-note-slot{display:block;width:100%;max-width:100%;align-self:stretch}' +
+    '.xhn-note{display:inline-flex;box-sizing:border-box;width:100%;max-width:560px;vertical-align:top;' +
+      'gap:10px;align-items:flex-start;margin:14px 0;padding:10px 14px;' +
       'border-left:3px solid #E8A020;background:rgba(232,160,32,.12);border-radius:6px;' +
       'font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.5;' +
-      'color:inherit;text-align:left;max-width:560px}' +
+      'color:inherit;text-align:left}' +
     '.xhn-note b{font-weight:700}' +
     '.xhn-note-ico{flex-shrink:0;line-height:1.5}' +
     '.xhn-ov{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;' +
@@ -155,11 +159,18 @@
   /* ---------- 2. Inline notes at contact & booking points ---------- */
 
   function makeNote(html) {
+    var slot = document.createElement('div');
+    slot.className = 'xhn-note-slot';
     var d = document.createElement('div');
     d.className = 'xhn-note';
     d.setAttribute('role', 'note');
     d.innerHTML = '<span class="xhn-note-ico" aria-hidden="true">🎄</span><span>' + html + '</span>';
-    return d;
+    slot.appendChild(d);
+    return slot;
+  }
+
+  function isNote(el) {
+    return !!(el && el.classList && (el.classList.contains('xhn-note-slot') || el.classList.contains('xhn-note')));
   }
 
   var FORM_NOTE =
@@ -172,7 +183,7 @@
     var forms = document.querySelectorAll('#contactForm, form#f.form');
     for (var i = 0; i < forms.length; i++) {
       var form = forms[i];
-      if (form.previousElementSibling && form.previousElementSibling.classList.contains('xhn-note')) continue;
+      if (isNote(form.previousElementSibling)) continue;
       form.parentNode.insertBefore(makeNote(FORM_NOTE), form);
     }
   }
@@ -194,7 +205,7 @@
       var parent = a.parentNode;
       var anchor = isOnlyButtons(parent) ? parent : a;
       var next = anchor.nextElementSibling;
-      if (next && next.classList.contains('xhn-note')) continue;
+      if (isNote(next)) continue;
       anchor.parentNode.insertBefore(makeNote(BOOK_NOTE), anchor.nextSibling);
     }
   }
