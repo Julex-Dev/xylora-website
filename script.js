@@ -127,6 +127,12 @@ const ROUTES = {
     nav: null,
     title: 'Website Design in Springwood NSW | Xylora Digital',
     desc: 'Websites for Springwood and Blue Mountains small businesses, from $50. Based in Springwood, no shopfront. Book a free Discovery Call.'
+  },
+  'new-year': {
+    path: '/new-year',
+    nav: null,
+    title: 'New Year New Site | Websites from $50 | Xylora Digital',
+    desc: 'Start 2027 with a website that helps you get found, get booked and get chosen. Websites from $50.'
   }
 };
 
@@ -287,6 +293,7 @@ function setFaqSchema(page) {
 // or restoring the page on first load — otherwise we'd push a duplicate entry.
 // Pages that are standalone documents now (not views inside this app) load with a real page load.
 const STANDALONE_PATHS = {
+  'new-year': '/new-year',
   'contact': '/contact', 'audit': '/website-review', 'pricing': '/pricing', 'faq': '/faq', 'dental-seo': '/dental-seo', 'spa-seo': '/spa-seo', 'real-estate-seo': '/real-estate-seo', 'lawyer-seo': '/lawyer-seo', 'digital-marketing-blue-mountains': '/digital-marketing-blue-mountains', 'newsletter': '/newsletter', 'newsletter-archive': '/newsletter/archive',
   'services': '/services', 'service-marketing': '/services/marketing', 'service-ai-automation': '/services/ai-automation',
   'service-software-apps': '/services/software-apps', 'service-ai-website-assistant': '/services/ai-website-assistant', 'calculators': '/calculators',
