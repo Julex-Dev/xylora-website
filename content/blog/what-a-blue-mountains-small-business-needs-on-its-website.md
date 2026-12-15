@@ -38,7 +38,7 @@ Every page should make it clear what to do next. Call, book or send an enquiry. 
 
 People don't like having to ask what something costs just to find out it's out of reach. You don't have to list every price, but a "from" price or a plain note about how pricing works makes it easier for people to get in touch.
 
-For what it's worth, that's how we do it. At Xylora, websites start from $50 one-off. That gets you a simple site, not a bespoke design. AI builds your pages and writes the first draft of the copy as far as it can. Then we review it, connect your domain, take it live and look after it. You own what we build. If you want it looked after, the Growth Plan is $29 a month.
+For what it's worth, that's how we do it. At Xylora, websites start from $50, with a free quote for every job. That gets you a simple site, not a bespoke design. AI builds your pages and writes the first draft of the copy as far as it can. Then we review it, connect your domain, take it live and look after it. You own what we build. If you want it looked after, the Growth Plan is $29 a month.
 
 ## A quick self-check
 
