@@ -114,7 +114,7 @@ const ROUTES = {
     path: '/pricing',
     nav: 'pricing',
     title: 'Pricing — Straight Answers on Cost | Xylora Digital',
-    desc: 'Fixed upfront pricing for websites, SEO and AI tools for local businesses, confirmed on a free Discovery Call. Websites from $50 one-off.'
+    desc: 'Fixed upfront pricing for websites, SEO and AI tools for local businesses, confirmed on a free Discovery Call. Websites from $50.'
   },
   'faq': {
     path: '/faq',

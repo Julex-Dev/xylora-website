@@ -526,17 +526,15 @@ html.ny-banner-on .ny-banner{display:block;background:#10241c;color:#EEF3F0;bord
    "closes": "17:00"
   }
  ],
- "priceRange": "$50–$1,199",
  "makesOffer": [
   {
    "@type": "Offer",
    "name": "Website build",
-   "description": "One-off. Most builds land between $50 and $500.",
+   "description": "Websites start from $50, quoted per project, with a free quote for every job.",
    "priceSpecification": {
     "@type": "PriceSpecification",
     "priceCurrency": "AUD",
-    "minPrice": 50,
-    "maxPrice": 500
+    "minPrice": 50
    }
   },
   {
@@ -594,17 +592,6 @@ html.ny-banner-on .ny-banner{display:block;background:#10241c;color:#EEF3F0;bord
   },
   {
    "@type": "Offer",
-   "name": "Agent-Ready founding offer (first 10 businesses)",
-   "description": "$99 setup plus $79 a month, locked for 12 months.",
-   "priceSpecification": {
-    "@type": "UnitPriceSpecification",
-    "priceCurrency": "AUD",
-    "price": 79,
-    "unitText": "per month"
-   }
-  },
-  {
-   "@type": "Offer",
    "name": "AI Website Assistant",
    "description": "Flat monthly fee, confirmed on your call."
   },
@@ -634,16 +621,20 @@ html.ny-banner-on .ny-banner{display:block;background:#10241c;color:#EEF3F0;bord
 <script>
 /* New Year home banner — edit the dates here only.
    Shown from START through END, Australia/Sydney, minute precision, inclusive.
-   ?preview-banner=1 forces it on for previews and localhost only, never on
-   xyloradigital.com or www.xyloradigital.com. Hidden by default (no class on <html>).
+   ?preview-banner=1 forces it on for previews and localhost only. It never
+   forces the banner on production hosts. Hidden by default (no class on <html>).
    After 18 February 2027, delete this script, the .ny-banner CSS, and the .ny-banner element. */
 (function () {
   var START = '2026-12-28T00:00';
   var END = '2027-02-18T23:59';
   var on = false;
   try {
-    var host = location.hostname;
-    var production = host === 'xyloradigital.com' || host === 'www.xyloradigital.com';
+    var host = String(location.hostname || '').toLowerCase().replace(/\.$/, '');
+    var production = host === 'xyloradigital.com'
+      || host === 'www.xyloradigital.com'
+      || host === 'xylora-website.vercel.app'
+      || host === 'xylora-website-julexnexalite-6599s-projects.vercel.app'
+      || host === 'xylora-website-git-main-julexnexalite-6599s-projects.vercel.app';
     if (!production && new URLSearchParams(window.location.search).get('preview-banner') === '1') {
       on = true;
     } else {
@@ -710,7 +701,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="wrap">
     <div>
       <div class="pill"><span class="dot"></span> Blue Mountains, Sydney, Western Sydney &amp; Surrounds</div>
-      <h1 aria-label="Get found. Get chosen. Get booked."><div class="gl" aria-hidden="true"><span class="gt">Get</span><span class="wd"> found.</span></div> <div class="gl" aria-hidden="true"><span class="gt">Get</span><span class="wd"> chosen.</span></div> <div class="gl" aria-hidden="true"><span class="gt">Get</span><span class="wd"> booked.</span></div></h1>
+      <h1 aria-label="Get found. Get booked. Get chosen."><div class="gl" aria-hidden="true"><span class="gt">Get</span><span class="wd"> found.</span></div> <div class="gl" aria-hidden="true"><span class="gt">Get</span><span class="wd"> booked.</span></div> <div class="gl" aria-hidden="true"><span class="gt">Get</span><span class="wd"> chosen.</span></div></h1>
       <p class="hero-lead">Xylora builds <span class="rot"><span id="rotw">AI assistants</span></span><br>for local small businesses.</p>
       <div style="display:flex;gap:14px;flex-wrap:wrap">
         <a class="btn btn-p" href="/book" target="_blank" rel="noopener">Book a Free Discovery Call →</a>
@@ -861,7 +852,7 @@ requestAnimationFrame(loop)})();}
 requestAnimationFrame(function(){requestAnimationFrame(startNet);});
 
 /* hero slogan: decode transition + background shockwave */
-const GETS=[['found','seen','spotted','noticed','ranked','discovered','recommended','remembered'],['chosen','picked','trusted','preferred','shortlisted','rated','backed','loved'],['booked','called','quoted','hired','paid','rebooked','referred']];
+const GETS=[['found','seen','spotted','noticed','ranked','discovered','recommended','remembered'],['booked','called','quoted','hired','paid','rebooked','referred'],['chosen','picked','trusted','preferred','shortlisted','rated','backed','loved']];
 const GL='abcdefghijklmnopqrstuvwxyz#%*+=/?';
 $$('.gl').forEach((gl,k)=>{const el=gl.querySelector('.wd'),gt=gl.querySelector('.gt'),ws=GETS[k];let i=0,busy=false;const word=w=>' '+w+'.';el.textContent=word(ws[0]);
 const place=()=>{el.style.left=(gt.offsetWidth+parseFloat(getComputedStyle(gt).marginRight))+'px'};place();(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(place);addEventListener('resize',place);
