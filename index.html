@@ -629,7 +629,7 @@ html.ny-banner-on .ny-banner{display:block;background:#10241c;color:#EEF3F0;bord
   var END = '2027-02-18T23:59';
   var on = false;
   try {
-    var host = String(location.hostname || '').toLowerCase().replace(/\.$/, '');
+    var host = String(location.hostname || '').toLowerCase().replace(/\.+$/, '');
     var production = host === 'xyloradigital.com'
       || host === 'www.xyloradigital.com'
       || host === 'xylora-website.vercel.app'

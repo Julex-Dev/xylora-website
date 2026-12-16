@@ -14,8 +14,10 @@
  *   3. From REPLY_SWAP_FROM, "within 1 business day" promises on the page
  *      are reworded to "once we reopen on Monday 4 January".
  *
- * Preview any time with ?holiday=preview in the URL (ignores the dates and
- * the "already dismissed" flag).
+ * Preview any time with ?holiday=preview in the URL. Preview ignores the
+ * dates and the "already dismissed" flag, and opens the pop-up on load
+ * (every load, on every page). Everyone else sees it after their first
+ * scroll, tap or keypress, once per visitor.
  *
  * To retire early: set ENABLED to false. After 4 January this file can be
  * deleted along with its loader in site-notice.js and the three direct tags.
@@ -271,7 +273,10 @@
     addFormNotes();
     addBookingNotes();
     if (swapReplyTimes) swapReplyText();
-    armPopup();
+    // Preview opens immediately and ignores the dismissed flag (showPopup
+    // already skips that check when preview is set). Visitors wait for a gesture.
+    if (preview) showPopup();
+    else armPopup();
   }
 
   if (document.readyState === 'loading') {
