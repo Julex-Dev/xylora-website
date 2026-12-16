@@ -14,8 +14,10 @@
  *   3. From REPLY_SWAP_FROM, "within 1 business day" promises on the page
  *      are reworded to "once we reopen on Monday 4 January".
  *
- * Preview any time with ?holiday=preview in the URL (ignores the dates and
- * the "already dismissed" flag).
+ * Preview any time with ?holiday=preview in the URL. Preview ignores the
+ * dates and the "already dismissed" flag, and opens the pop-up on load
+ * (every load, on every page). Everyone else sees it after their first
+ * scroll, tap or keypress, once per visitor.
  *
  * To retire early: set ENABLED to false. After 4 January this file can be
  * deleted along with its loader in site-notice.js and the three direct tags.
@@ -71,8 +73,8 @@
     '.xhn-box a{color:#00805a;font-weight:600;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}' +
     '.xhn-small{font-size:14px;color:#3f4441}' +
     '.xhn-ok{display:block;width:100%;margin-top:18px;padding:12px 18px;border:0;border-radius:10px;cursor:pointer;' +
-      'background:#00B37E;color:#fff;font:700 15px "DM Sans",system-ui,sans-serif;transition:background .15s ease}' +
-    '.xhn-ok:hover{background:#009068}' +
+      'background:#007a56;color:#fff;font:700 15px "DM Sans",system-ui,sans-serif;transition:background .15s ease}' +
+    '.xhn-ok:hover{background:#006b4f}' +
     '.xhn-x{position:absolute;top:10px;right:10px;width:36px;height:36px;display:flex;align-items:center;' +
       'justify-content:center;border:0;border-radius:8px;background:none;color:#6b706d;font-size:24px;' +
       'line-height:1;cursor:pointer}' +
@@ -235,12 +237,46 @@
     }
   }
 
+  // Show only after a real visit gesture. Lighthouse does not scroll, tap or
+  // press a key, so the pop-up is not the Largest Contentful Paint. A scroll
+  // event while still at the top is layout, not the visitor moving the page.
+  function armPopup() {
+    if (!preview && alreadyDismissed()) return;
+    var shown = false;
+
+    function detach() {
+      window.removeEventListener('scroll', onScroll, true);
+      window.removeEventListener('wheel', reveal, true);
+      window.removeEventListener('pointerdown', reveal, true);
+      window.removeEventListener('touchstart', reveal, true);
+      window.removeEventListener('keydown', reveal, true);
+    }
+    function reveal() {
+      if (shown) return;
+      shown = true;
+      detach();
+      requestAnimationFrame(showPopup);
+    }
+    function onScroll() {
+      if (window.scrollY > 0) reveal();
+    }
+
+    window.addEventListener('scroll', onScroll, true);
+    window.addEventListener('wheel', reveal, true);
+    window.addEventListener('pointerdown', reveal, true);
+    window.addEventListener('touchstart', reveal, true);
+    window.addEventListener('keydown', reveal, true);
+  }
+
   function init() {
     injectStyle();
     addFormNotes();
     addBookingNotes();
     if (swapReplyTimes) swapReplyText();
-    setTimeout(showPopup, 1200);
+    // Preview opens immediately and ignores the dismissed flag (showPopup
+    // already skips that check when preview is set). Visitors wait for a gesture.
+    if (preview) showPopup();
+    else armPopup();
   }
 
   if (document.readyState === 'loading') {
