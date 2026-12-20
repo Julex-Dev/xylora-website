@@ -128,6 +128,18 @@ const ROUTES = {
     title: 'Website Design in Springwood NSW | Xylora Digital',
     desc: 'Websites for Springwood and Blue Mountains small businesses, from $50. Based in Springwood, no shopfront. Book a free Discovery Call.'
   },
+  'web-design-western-sydney': {
+    path: '/web-design-western-sydney',
+    nav: null,
+    title: 'Web Design for Western Sydney Small Business | Xylora',
+    desc: 'Simple websites and local SEO for Western Sydney small businesses, from $50. Based in Springwood, working online and by phone. Book a free call.'
+  },
+  'web-design-penrith': {
+    path: '/web-design-penrith',
+    nav: null,
+    title: 'Web Design for Penrith Small Businesses | Xylora Digital',
+    desc: 'Simple websites for Penrith small businesses, from $50, quoted per project. Based in Springwood, working with Penrith online and by phone.'
+  },
   'new-year': {
     path: '/new-year',
     nav: null,
