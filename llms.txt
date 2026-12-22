@@ -48,6 +48,7 @@ An appointment is recommended, but you can call us directly during these hours.
 
 <!-- blog:start -->
 ## Recent posts
+- [A plain local SEO checklist for Penrith and Blue Mountains businesses](https://xyloradigital.com/blog/local-seo-checklist-penrith-and-blue-mountains) (2027-01-13): A practical local SEO checklist for small businesses in Penrith, the Blue Mountains and Western Sydney: website basics, local signals and honest reviews.
 - [AI for small business in Western Sydney: five practical things to try](https://xyloradigital.com/blog/ai-for-small-business-western-sydney) (2026-12-17): Five practical ways a Western Sydney small business can use AI, what each can get wrong, and where a person still needs to check the work.
 - [What a Blue Mountains small business actually needs on its website](https://xyloradigital.com/blog/what-a-blue-mountains-small-business-needs-on-its-website) (2026-12-14): A plain checklist for Blue Mountains small businesses: what your website needs so locals can find you, trust you and get in touch.
 
