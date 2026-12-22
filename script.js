@@ -144,7 +144,7 @@ const ROUTES = {
     path: '/new-year',
     nav: null,
     title: 'New Year New Site | Websites from $50 | Xylora Digital',
-    desc: 'Start 2027 with a website that helps you get found, get booked and get chosen. Websites from $50.'
+    desc: 'Start 2027 with a small business website for the Blue Mountains and Western Sydney. Websites from $50, quoted per project, with a free quote.'
   }
 };
 
