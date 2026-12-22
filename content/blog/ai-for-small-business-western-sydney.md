@@ -57,4 +57,6 @@ If enquiries go unanswered after hours, that's work going to someone else. Our [
 
 We're based in Springwood and we work with businesses across the Blue Mountains, Western Sydney and Sydney, online and by phone. We don't have a shopfront, so we work with you over a call and a screen.
 
+For websites and local SEO, see [web design for Western Sydney small businesses](/web-design-western-sydney).
+
 If you'd like to talk it through, book a free Discovery Call at [xyloradigital.com/book](https://xyloradigital.com/book), email hello@xyloradigital.com or call 0490 393 579. The call includes a free review of your website and online presence, which is AI-assisted and checked by our team.
