@@ -50,6 +50,10 @@
 }
 </script>
 <style>
+/* Metric-matched fallbacks so the swap from local fonts to DM Sans / Bricolage Grotesque does not reflow the bonus cards. */
+@font-face{font-family:"DM Sans Fallback";src:local("Arial"),local("Liberation Sans"),local("Arimo"),local("Helvetica Neue"),local("Helvetica");font-weight:400;font-style:normal;size-adjust:100%;ascent-override:99.2%;descent-override:31%;line-gap-override:0%}
+@font-face{font-family:"DM Sans Fallback";src:local("Arial Bold"),local("Arial"),local("Liberation Sans Bold"),local("Arimo Bold"),local("Helvetica Neue Bold"),local("Helvetica Bold");font-weight:500 700;font-style:normal;size-adjust:100%;ascent-override:99.2%;descent-override:31%;line-gap-override:0%}
+@font-face{font-family:"Bricolage Grotesque Fallback";src:local("Arial Bold"),local("Arial"),local("Liberation Sans Bold"),local("Arimo Bold"),local("Helvetica Neue Bold"),local("Helvetica Bold");font-weight:700 800;font-style:normal;size-adjust:100%;ascent-override:93%;descent-override:27%;line-gap-override:0%}
 :root{
   --green:#00B37E;--green-h:#009068;--ink:#0D0F0E;--amber:#E8A020;
   --bg:#0D0F0E;--bg2:#131715;--card:#171c19;--line:rgba(255,255,255,.09);
@@ -57,14 +61,14 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;color-scheme:dark;overflow-x:clip}
-body{background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;line-height:1.7;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans','DM Sans Fallback',system-ui,sans-serif;line-height:1.7;overflow-x:clip;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
-h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.12;letter-spacing:-.02em}
+h1,h2,h3{font-family:'Bricolage Grotesque','Bricolage Grotesque Fallback',system-ui,sans-serif;line-height:1.12;letter-spacing:-.02em}
 .wrap{max-width:1160px;margin:0 auto;padding:0 22px;min-width:0}
 /* Header only. Footer areas are also a nav, and must not stick over this bar. */
 body > nav{position:sticky;top:0;z-index:100;backdrop-filter:blur(16px);background:rgba(13,15,14,.7);border-bottom:1px solid var(--line)}
 body > nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
-.logo{display:flex;align-items:center;gap:10px;font-family:'Bricolage Grotesque';font-weight:800;font-size:1.25rem;min-width:0}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Bricolage Grotesque','Bricolage Grotesque Fallback',system-ui,sans-serif;font-weight:800;font-size:1.25rem;min-width:0}
 .logo svg{width:30px;height:30px;flex:none}
 .links{display:flex;gap:26px;font-size:.95rem;color:var(--mute)}
 .links a:hover{color:#fff}
@@ -105,18 +109,18 @@ h2{font-size:clamp(1.7rem,3.4vw,2.4rem);font-weight:800;margin-bottom:14px}
 .bonuses strong{color:#fff;font-weight:700}
 .steps{list-style:none;margin:18px 0 28px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;counter-reset:step}
 .steps li{counter-increment:step;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;color:#d5e0da;min-width:0;overflow-wrap:anywhere}
-.steps li::before{content:counter(step);display:grid;place-items:center;width:32px;height:32px;margin-bottom:12px;border-radius:50%;background:rgba(0,179,126,.16);color:var(--green);font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800}
+.steps li::before{content:counter(step);display:grid;place-items:center;width:32px;height:32px;margin-bottom:12px;border-radius:50%;background:rgba(0,179,126,.16);color:var(--green);font-family:'Bricolage Grotesque','Bricolage Grotesque Fallback',system-ui,sans-serif;font-weight:800}
 .fine{margin-top:16px;margin-bottom:0;font-size:.85rem;line-height:1.5;color:var(--mute)}
 footer{border-top:1px solid var(--line);padding:50px 0 30px;color:var(--mute);font-size:.9rem}
 footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:30px;margin-bottom:34px}
-footer h5{color:#fff;margin-bottom:12px;font-family:'Bricolage Grotesque';font-size:1rem}
+footer h5{color:#fff;margin-bottom:12px;font-family:'Bricolage Grotesque','Bricolage Grotesque Fallback',system-ui,sans-serif;font-size:1rem}
 footer .cols a{display:block;margin-bottom:8px}
 footer .cols a:hover{color:var(--green)}
 footer a:focus-visible{outline:2px solid #fff;outline-offset:3px}
 @media(max-width:800px){.bonuses,.steps{grid-template-columns:1fr}}
 @media(max-width:700px){footer .cols{grid-template-columns:1fr 1fr}section{padding:56px 0}}
 footer .footer-areas{margin:4px 0 28px;max-width:100%;min-width:0}
-footer .footer-areas h5{color:#fff;margin:0 0 12px;font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:1rem;font-weight:700}
+footer .footer-areas h5{color:#fff;margin:0 0 12px;font-family:'Bricolage Grotesque','Bricolage Grotesque Fallback',system-ui,sans-serif;font-size:1rem;font-weight:700}
 footer .footer-areas-nav{display:flex;flex-wrap:wrap;gap:8px 14px;max-width:100%;min-width:0}
 footer .footer-areas-nav a{display:inline;margin:0;white-space:normal;max-width:100%;min-width:0;overflow-wrap:anywhere;flex:0 1 auto}
 footer .footer-areas-nav a:hover{color:var(--green)}
