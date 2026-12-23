@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free AI Check | Xylora Digital</title>
+<meta name="description" content="Take our free 1-minute AI Check to see if ChatGPT, Gemini and Claude can find, quote and book your local business.">
+<link rel="canonical" href="https://xyloradigital.com/ai-check">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#F4F7F5;--card:#fff;--ink:#0D0F0E;--mute:#4A5550;--line:#DDE5E0;--green:#00B37E;--greenH:#009068;--link:#007A56;--amber:#E8A020;--bad:#B3261E;--head:#0D0F0E;--headText:#F4F7F5}
+@media (prefers-color-scheme:dark){:root{--bg:#090B0A;--card:#161B19;--ink:#F4F7F5;--mute:#A9B5AF;--line:#27302B;--link:#2FD6A0;--bad:#FF8A80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',Arial,sans-serif;line-height:1.5}
+h1,h2,h3{font-family:'Bricolage Grotesque',Arial,sans-serif;line-height:1.1;margin:0}
+a{color:var(--link)}
+header{background:var(--head);color:var(--headText);padding:16px 16px}
+header div{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px;font-family:'Bricolage Grotesque',Arial,sans-serif;font-weight:600}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--green);color:#0D0F0E;display:flex;align-items:center;justify-content:center;font-weight:700}
+main{max-width:760px;margin:0 auto;padding:32px 16px 64px}
+.hero h1{font-size:clamp(34px,7vw,52px);font-weight:700}
+.hero p{color:var(--mute);font-size:18px;margin:12px 0 24px}
+form,.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 4px}
+label small{font-weight:400;color:var(--mute)}
+input,select{width:100%;padding:11px 12px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--green);outline-offset:1px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+button{font:inherit;font-weight:700;background:var(--green);color:#0D0F0E;border:0;border-radius:10px;padding:13px 20px;cursor:pointer;margin-top:20px}
+button:hover{background:var(--greenH)}
+button:disabled{opacity:.6;cursor:wait}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);margin-left:8px}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+.err{color:var(--bad);font-weight:600;margin-top:12px}
+#report{display:none;margin-top:28px}
+.score{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.big{font-family:'Bricolage Grotesque',Arial,sans-serif;font-size:80px;font-weight:700;line-height:1;color:var(--link)}
+.big small{font-size:28px;color:var(--mute)}
+.badge{display:inline-block;border:1px solid var(--amber);color:var(--ink);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;margin-left:6px}
+.grid{display:grid;gap:12px;margin-top:16px}
+.chk{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card)}
+.chk h3{font-size:19px;display:flex;justify-content:space-between;gap:8px}
+.lv{font-family:'DM Sans',Arial,sans-serif;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.good{background:#00B37E;color:#0D0F0E}.weak{background:#E8A020;color:#0D0F0E}.missing{background:#B3261E;color:#fff}.unknown{background:var(--line);color:var(--ink)}.partial{background:transparent;color:var(--ink);border:1px solid var(--amber)}
+ol,ul{padding-left:20px}
+.comp span{color:var(--mute)}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600}
+.eng{font-size:14px;margin:6px 0}
+.cta a.b{display:inline-block;font-weight:700;background:var(--green);color:#0D0F0E;border-radius:10px;padding:13px 20px;text-decoration:none;margin:6px 8px 0 0}.cta a.b.g{background:transparent;color:var(--ink);border:1px solid var(--line)}.cta a.b:focus-visible{outline:3px solid var(--green);outline-offset:1px}.links{margin-top:14px;font-size:14px}.links a,.links button{color:var(--link);background:none;border:0;padding:0;margin:0 14px 0 0;font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+@media print{header,form,.noprint,button{display:none!important}body{background:#fff;color:#000}#report{display:block!important;margin:0}.chk{break-inside:avoid}.card,.chk{border-color:#bbb}.card{break-inside:auto}}
+</style>
+<script type="application/ld+json" id="xylora-business-data">
+{
+ "@context": "https://schema.org",
+ "@type": "ProfessionalService",
+ "@id": "https://xyloradigital.com/#business",
+ "name": "Xylora Digital",
+ "url": "https://xyloradigital.com/",
+ "logo": "https://xyloradigital.com/images/agent-ready-og.png",
+ "description": "Xylora Digital builds websites, AI tools and software for local businesses in the Blue Mountains, Sydney and Western Sydney. We use AI to do much of the work, and our team reviews it and is accountable for it.",
+ "telephone": "+61490393579",
+ "email": "hello@xyloradigital.com",
+ "address": {
+  "@type": "PostalAddress",
+  "addressLocality": "Springwood",
+  "addressRegion": "NSW",
+  "postalCode": "2777",
+  "addressCountry": "AU"
+ },
+ "areaServed": [
+  {
+   "@type": "Place",
+   "name": "Blue Mountains, NSW"
+  },
+  {
+   "@type": "Place",
+   "name": "Sydney, NSW"
+  },
+  {
+   "@type": "Place",
+   "name": "Western Sydney, NSW"
+  }
+ ],
+ "openingHoursSpecification": [
+  {
+   "@type": "OpeningHoursSpecification",
+   "dayOfWeek": [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday"
+   ],
+   "opens": "09:00",
+   "closes": "17:00"
+  },
+  {
+   "@type": "OpeningHoursSpecification",
+   "dayOfWeek": "Saturday",
+   "opens": "10:00",
+   "closes": "17:00"
+  }
+ ],
+ "makesOffer": [
+  {
+   "@type": "Offer",
+   "name": "Website build",
+   "description": "Websites start from $50, quoted per project, with a free quote for every job.",
+   "priceSpecification": {
+    "@type": "PriceSpecification",
+    "priceCurrency": "AUD",
+    "minPrice": 50
+   }
+  },
+  {
+   "@type": "Offer",
+   "name": "Growth plan (website hosting and maintenance)",
+   "priceSpecification": {
+    "@type": "UnitPriceSpecification",
+    "priceCurrency": "AUD",
+    "price": 29,
+    "unitText": "per month"
+   }
+  },
+  {
+   "@type": "Offer",
+   "name": "Growth Plus plan",
+   "priceSpecification": {
+    "@type": "UnitPriceSpecification",
+    "priceCurrency": "AUD",
+    "price": 59,
+    "unitText": "per month"
+   }
+  },
+  {
+   "@type": "Offer",
+   "name": "SEO Starter",
+   "description": "From $599 a month.",
+   "priceSpecification": {
+    "@type": "UnitPriceSpecification",
+    "priceCurrency": "AUD",
+    "minPrice": 599,
+    "unitText": "per month"
+   }
+  },
+  {
+   "@type": "Offer",
+   "name": "SEO Customise Visibility",
+   "description": "From $899 a month.",
+   "priceSpecification": {
+    "@type": "UnitPriceSpecification",
+    "priceCurrency": "AUD",
+    "minPrice": 899,
+    "unitText": "per month"
+   }
+  },
+  {
+   "@type": "Offer",
+   "name": "SEO Visibility",
+   "description": "From $1,199 a month.",
+   "priceSpecification": {
+    "@type": "UnitPriceSpecification",
+    "priceCurrency": "AUD",
+    "minPrice": 1199,
+    "unitText": "per month"
+   }
+  },
+  {
+   "@type": "Offer",
+   "name": "AI Website Assistant",
+   "description": "Flat monthly fee, confirmed on your call."
+  },
+  {
+   "@type": "Offer",
+   "name": "Mobile apps, web apps and portals",
+   "description": "Quoted per project."
+  }
+ ],
+ "potentialAction": {
+  "@type": "ReserveAction",
+  "target": {
+   "@type": "EntryPoint",
+   "urlTemplate": "https://xyloradigital.com/book",
+   "actionPlatform": [
+    "https://schema.org/DesktopWebPlatform",
+    "https://schema.org/MobileWebPlatform"
+   ]
+  },
+  "result": {
+   "@type": "Reservation",
+   "name": "Book a free call"
+  }
+ }
+}
+</script>
+<!-- Vercel Web Analytics (cookieless page views) -->
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<header><div><span class="logo">X</span> Xylora Digital</div></header>
+<main>
+<section class="hero">
+<h1>Can AI find, call, quote and book your business?</h1>
+<p>Free check. We ask AI assistants what a customer would ask, then look at your website. Takes about a minute.</p>
+</section>
+<form id="f" class="noprint" novalidate>
+<div class="row">
+<div><label for="business">Business name</label><input id="business" required maxlength="80" autocomplete="organization" placeholder="e.g. Smith Plumbing"></div>
+<div><label for="trade">What you do <small>(use the words a customer would type)</small></label><input id="trade" required maxlength="60" placeholder="e.g. rubbish removal, plumber, web designer"></div>
+</div>
+<div class="row">
+<div><label for="suburb">Suburb or area</label><input id="suburb" required maxlength="60" placeholder="e.g. Springwood NSW"></div>
+<div><label for="website">Website <small>(optional)</small></label><input id="website" maxlength="200" inputmode="url" placeholder="e.g. smithplumbing.com.au"></div>
+</div>
+<button id="go" type="submit">Run the check</button>
+<button id="demo" type="button" class="ghost">See a demo report</button>
+<p class="note">Free, up to 3 checks an hour. We don't store your answers. Results are a sample from AI developer tools and can differ from what customers see in the apps.</p>
+<div id="err" class="err" role="alert"></div>
+</form>
+
+<section id="report" aria-live="polite">
+<div class="card">
+<div class="score">
+<div class="big" id="sc">–</div>
+<div><h2 id="rt">Report</h2><div id="rs" class="note"></div></div>
+</div>
+<div id="demoTag"></div>
+</div>
+<div class="card noprint cta" style="margin-top:16px"><h2 style="font-size:22px">Want us to fix this for you?</h2><p class="note">Agent-Ready fixes what AI can't find, quote or book. Founding offer for the first 10 businesses: $99 setup + $79 a month.</p><a class="b" href="https://buy.stripe.com/aFa5kw2njf2W3VsfoFasg02" target="_top" rel="noopener">Fix this for me</a><a class="b g" href="https://xyloradigital.com/book" target="_blank" rel="noopener">Book a free 15-minute call</a></div>
+<div class="card noprint" id="mailbox" style="margin-top:16px"><h2 style="font-size:22px">Email me this report</h2><p class="note">We'll send it to you as a PDF, with a short summary.</p><form id="mf" novalidate style="background:none;border:0;padding:0"><label for="memail">Your email</label><input id="memail" type="email" autocomplete="email" maxlength="200" placeholder="you@yourbusiness.com.au"><div style="position:absolute;left:-9999px" aria-hidden="true"><input id="mhp" tabindex="-1" autocomplete="off"></div><button id="msend" type="submit">Email me the PDF</button><div id="mmsg" class="note" role="status"></div></form></div>
+<div class="grid" id="checks"></div>
+<div class="card" style="margin-top:16px"><h2 style="font-size:22px">What to fix first</h2><ol id="fixes"></ol></div>
+<div class="card" style="margin-top:16px"><h2 style="font-size:22px">What the AIs said</h2><div id="engines"></div><div id="comps" class="comp"></div></div>
+<div class="card" style="margin-top:16px"><h2 style="font-size:18px">Read this first</h2><ul id="cav" class="note"></ul></div>
+<div class="card noprint cta" style="margin-top:16px"><h2 style="font-size:22px">Ready to get picked by AI?</h2><p class="note">We fix your profiles, add your prices and business details to your website, and set up a quote and booking path. Delivered within 5 business days.</p><a class="b" href="https://buy.stripe.com/aFa5kw2njf2W3VsfoFasg02" target="_top" rel="noopener">Fix this for me</a><a class="b g" href="https://xyloradigital.com/book" target="_blank" rel="noopener">Book a free 15-minute call</a><p class="links"><button id="print" type="button">Print or save as PDF</button><a href="https://xyloradigital.com/agent-ready" target="_top">Back to Agent-Ready</a></p></div>
+<p class="note">Made by Xylora Digital. Sample figures from the check above; no guarantee of customer results.</p>
+</section>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var LV={good:'Good',weak:'Weak',missing:'Missing',unknown:'Not checked',partial:'Partly checked'};
+var CALL=(new URLSearchParams(location.search).get('call')||'untested');
+if(CALL!=='answered'&&CALL!=='voicemail')CALL='untested';
+function render(r){
+ $('sc').innerHTML=r.score===null?'–':esc(r.score)+'<small>/100</small>';
+ $('rt').textContent=r.business+' · '+r.suburb;
+ $('rs').textContent=(r.partial?'Partial score: some parts weren\'t checked. ':'')+'Named in '+r.named+' of '+r.asked+' AI answers.';
+ $('demoTag').innerHTML=r.mock?'<span class="badge">Demo data</span> <span class="note">Not a real result.</span>':'';
+ $('checks').innerHTML=r.checks.map(function(c){return '<div class="chk"><h3>'+esc(c.title)+'<span class="lv '+esc(c.level)+'">'+LV[c.level]+'</span></h3><p style="margin:6px 0 0">'+esc(c.note)+'</p></div>'}).join('');
+ $('fixes').innerHTML=r.fixes.length?r.fixes.map(function(f){return '<li>'+esc(f)+'</li>'}).join(''):'<li>Nothing urgent found. Re-run monthly.</li>';
+ $('engines').innerHTML=r.engines.map(function(e){
+  var body=e.runs.slice(0,3).map(function(x){return x.ok?'<p class="note"><b>'+esc(x.q)+'</b><br>'+(x.named?'Named. ':'Not named. ')+esc(x.snippet)+'</p>':'<p class="note">'+esc(x.q)+': no answer ('+esc(x.err)+')</p>'}).join('');
+  return '<div class="eng"><b>'+esc(e.name)+'</b>: named in '+e.named+' of '+e.answered+' answers'+(e.answered<e.asked?' ('+(e.asked-e.answered)+' failed)':'')+'<details><summary>Show samples</summary>'+body+'</details></div>'}).join('')||'<p class="note">No AI assistants were asked.</p>';
+ $('comps').innerHTML=r.competitors.length?'<h3 style="font-size:17px;margin-top:14px">Businesses named instead</h3><ul>'+r.competitors.map(function(c){return '<li>'+esc(c.name)+' <span>(in '+c.count+' answers)</span></li>'}).join('')+'</ul>':'';
+ $('cav').innerHTML=r.caveats.map(function(c){return '<li>'+esc(c)+'</li>'}).join('')+(r.failedEngines&&r.failedEngines.length?'<li>These assistants failed to answer: '+esc(r.failedEngines.join(', '))+'.</li>':'');
+ window.__share=r.share||null;$('mailbox').style.display=r.share?'block':'none';$('mmsg').textContent='';$('msend').disabled=false;$('msend').textContent='Email me the PDF';
+ $('report').style.display='block';
+ $('report').scrollIntoView({behavior:'smooth'});
+}
+function run(demo){
+ var b={business:$('business').value,trade:$('trade').value,suburb:$('suburb').value,website:$('website').value,callTest:CALL,code:(new URLSearchParams(location.search).get('k')||''),demo:!!demo};
+ if(!b.business.trim()||!b.trade.trim()||!b.suburb.trim()){$('err').textContent='Please fill in the business name, what you do and the suburb.';return}
+ $('err').textContent='';$('go').disabled=true;$('go').textContent=demo?'Loading…':'Checking… about a minute';
+ fetch('/api/check',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Something went wrong');return j})}).then(render).catch(function(e){$('err').textContent=e.message||'Something went wrong. Please try again.'}).then(function(){$('go').disabled=false;$('go').textContent='Run the check'});
+}
+$('f').addEventListener('submit',function(e){e.preventDefault();run(false)});
+$('demo').addEventListener('click',function(){if(!$('business').value)$('business').value='Sample Rubbish Removal';if(!$('trade').value)$('trade').value='rubbish removal';if(!$('suburb').value)$('suburb').value='Springwood NSW';run(true)});
+$('mf').addEventListener('submit',function(e){e.preventDefault();var em=$('memail').value.trim();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){$('mmsg').textContent='Please check your email address.';return}
+ if(!window.__share){$('mmsg').textContent='Please run the check first.';return}
+ $('msend').disabled=true;$('msend').textContent='Sending…';$('mmsg').textContent='';
+ fetch('https://xyloradigital.com/api/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em,company_url:$('mhp').value,report:window.__share})})
+ .then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(j.error||'Something went wrong.')})})
+ .then(function(){$('msend').textContent='Sent';$('mmsg').textContent='Done. Check your inbox (and spam folder) for an email from Xylora Digital.'})
+ .catch(function(x){$('msend').disabled=false;$('msend').textContent='Email me the PDF';$('mmsg').textContent=x.message||'Something went wrong.'});
+});
+$('print').addEventListener('click',function(){window.print()});
+
+})();
+</script>
+</body>
+</html>
