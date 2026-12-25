@@ -77,6 +77,8 @@
     { "source": "/web-design-western-sydney/", "destination": "/web-design-western-sydney/index.html" },
     { "source": "/web-design-penrith", "destination": "/web-design-penrith/index.html" },
     { "source": "/web-design-penrith/", "destination": "/web-design-penrith/index.html" },
+    { "source": "/tradie-websites", "destination": "/tradie-websites/index.html" },
+    { "source": "/tradie-websites/", "destination": "/tradie-websites/index.html" },
     { "source": "/privacy", "destination": "/privacy/index.html" },
     { "source": "/privacy/", "destination": "/privacy/index.html" },
     { "source": "/prices", "destination": "/prices/index.html" },

@@ -30,6 +30,8 @@ Pick one version and copy it exactly each time. It's boring, but it helps.
 
 Open your own site on your phone before you do anything else. Can you read the text without pinching and zooming? Is your phone number tappable? Does it load quickly on mobile data? A lot of people will see your site on a phone first, so that's the version that counts.
 
+If you run a trade business, <a href="/tradie-websites">our tradie websites page</a> goes through this in more detail.
+
 ## Make the next step obvious
 
 Every page should make it clear what to do next. Call, book or send an enquiry. One clear button is better than five. If you take bookings, link straight to the booking page.
