@@ -2,10 +2,18 @@
    Inlined at build time by scripts/generate-static-routes.js and scripts/build-blog.js.
    Visual language matches pages/about.html and pages/dental-seo.html. */
 
-/* Metric-matched fallbacks so the swap from local fonts to DM Sans / Bricolage Grotesque does not reflow. */
-@font-face{font-family:"DM Sans Fallback";src:local("Arial"),local("Liberation Sans"),local("Arimo"),local("Helvetica Neue"),local("Helvetica");font-weight:400;font-style:normal;size-adjust:102.5%;ascent-override:99.2%;descent-override:31%;line-gap-override:0%}
-@font-face{font-family:"DM Sans Fallback";src:local("Arial Bold"),local("Arial"),local("Liberation Sans Bold"),local("Arimo Bold"),local("Helvetica Neue Bold"),local("Helvetica Bold");font-weight:500 700;font-style:normal;size-adjust:100%;ascent-override:99.2%;descent-override:31%;line-gap-override:0%}
-@font-face{font-family:"Bricolage Grotesque Fallback";src:local("Arial Bold"),local("Arial"),local("Liberation Sans Bold"),local("Arimo Bold"),local("Helvetica Neue Bold"),local("Helvetica Bold");font-weight:700 800;font-style:normal;size-adjust:100%;ascent-override:93%;descent-override:27%;line-gap-override:0%}
+/* Metric-matched fallbacks so the swap from local fonts to DM Sans / Bricolage Grotesque does not reflow.
+   Overrides are divided by size-adjust, and each used weight has its own face so bold links and 800 headings
+   do not inherit the regular or 700 fallback metrics. */
+@font-face{font-family:"DM Sans Fallback";src:local("Arial"),local("Liberation Sans"),local("Arimo"),local("Helvetica Neue"),local("Helvetica");font-weight:400;font-style:normal;size-adjust:102.5%;ascent-override:96.78%;descent-override:30.24%;line-gap-override:0%}
+@font-face{font-family:"DM Sans Fallback";src:local("Arial"),local("Liberation Sans"),local("Arimo"),local("Helvetica Neue"),local("Helvetica");font-weight:500;font-style:normal;size-adjust:104.78%;ascent-override:94.67%;descent-override:29.59%;line-gap-override:0%}
+@font-face{font-family:"DM Sans Fallback";src:local("Arial Bold"),local("Arial"),local("Liberation Sans Bold"),local("Arimo Bold"),local("Helvetica Neue Bold"),local("Helvetica Bold");font-weight:600 700;font-style:normal;size-adjust:109%;ascent-override:91.01%;descent-override:28.44%;line-gap-override:0%}
+@font-face{font-family:"Bricolage Grotesque Fallback";src:local("Arial"),local("Liberation Sans"),local("Arimo"),local("Helvetica Neue"),local("Helvetica");font-weight:500 600;font-style:normal;size-adjust:104%;ascent-override:89.42%;descent-override:25.96%;line-gap-override:0%}
+@font-face{font-family:"Bricolage Grotesque Fallback";src:local("Arial Bold"),local("Arial"),local("Liberation Sans Bold"),local("Arimo Bold"),local("Helvetica Neue Bold"),local("Helvetica Bold");font-weight:700;font-style:normal;size-adjust:97.5%;ascent-override:95.38%;descent-override:27.69%;line-gap-override:0%}
+@font-face{font-family:"Bricolage Grotesque Fallback";src:local("Arial Bold"),local("Arial"),local("Liberation Sans Bold"),local("Arimo Bold"),local("Helvetica Neue Bold"),local("Helvetica Bold");font-weight:800;font-style:normal;size-adjust:98.75%;ascent-override:94.18%;descent-override:27.34%;line-gap-override:0%}
+html:not(.fonts-ready) .lead{letter-spacing:.25px}
+html:not(.fonts-ready) .bonuses li{letter-spacing:.2px}
+html:not(.fonts-ready) .bonuses strong{letter-spacing:-.4px}
 
 :root{
   --green:#00B37E; --green-h:#009068; --ink:#0D0F0E; --amber:#E8A020;

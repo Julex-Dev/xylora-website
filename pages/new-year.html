@@ -197,7 +197,7 @@
 <!-- Vercel Web Analytics (cookieless page views) -->
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
-<script>document.documentElement.classList.add('js');(function(){function ready(){try{if(document.fonts.check('400 1em "DM Sans"')&&document.fonts.check('800 1em "Bricolage Grotesque"')){document.documentElement.classList.add('fonts-ready');return true}}catch(e){}return false}if(!ready()){if(document.fonts&&document.fonts.addEventListener){document.fonts.addEventListener('loadingdone',ready)}if(document.fonts&&document.fonts.ready){document.fonts.ready.then(ready)}var n=0,t=setInterval(function(){if(ready()||++n>40)clearInterval(t)},50)}})();</script>
+<script>document.documentElement.classList.add('js');(function(){function ready(){try{var loaded=function(family,weight){var ok=false;document.fonts.forEach(function(f){if(String(f.family).replace(/["']/g,"")===family&&String(f.weight)===String(weight)&&f.status==="loaded")ok=true});return ok&&document.fonts.check(weight+' 1em "'+family+'"')};if(loaded("DM Sans","400")&&loaded("DM Sans","700")&&loaded("Bricolage Grotesque","800")){document.documentElement.classList.add("fonts-ready");return true}}catch(e){}return false}if(!ready()){if(document.fonts&&document.fonts.addEventListener){document.fonts.addEventListener('loadingdone',ready)}if(document.fonts&&document.fonts.ready){document.fonts.ready.then(ready)}var n=0,t=setInterval(function(){if(ready()||++n>40)clearInterval(t)},50)}})();</script>
 </head>
 <body>
 <div id="prog"></div><div id="cursor"></div>
