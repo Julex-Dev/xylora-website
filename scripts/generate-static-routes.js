@@ -171,6 +171,63 @@ function inlineHomeTheme(html) {
   return out;
 }
 
+/*
+ * Committed standalone pages (quote, privacy, prices, agent-ready, ai-check,
+ * 404) are served by Vercel as-is. They ship with theme/home-theme.css already
+ * inlined between HOME-THEME markers so a raw fetch never sees a placeholder
+ * or an extra stylesheet request. The build refreshes that inlined block from
+ * the shared CSS file and fails if a placeholder is left behind.
+ */
+const STANDALONE_THEME_PAGES = [
+  'quote/index.html',
+  'privacy/index.html',
+  'prices/index.html',
+  'agent-ready/index.html',
+  'agent-ready/start/index.html',
+  'agent-ready/terms/index.html',
+  'ai-check/index.html',
+  '404.html',
+];
+const HOME_THEME_START = '<!-- HOME-THEME:START -->';
+const HOME_THEME_END = '<!-- HOME-THEME:END -->';
+
+function refreshStandaloneHomeTheme() {
+  if (!fs.existsSync(HOME_THEME_CSS_PATH)) {
+    throw new Error('generate-static-routes: theme/home-theme.css is missing');
+  }
+  const css = fs.readFileSync(HOME_THEME_CSS_PATH, 'utf8');
+  if (css.includes('</style')) {
+    throw new Error('generate-static-routes: theme/home-theme.css must not contain </style');
+  }
+  const block = HOME_THEME_START + '\n<style>\n' + css + '\n</style>\n' + HOME_THEME_END;
+
+  for (const rel of STANDALONE_THEME_PAGES) {
+    const file = path.join(ROOT, rel);
+    if (!fs.existsSync(file)) {
+      throw new Error('generate-static-routes: missing standalone page ' + rel);
+    }
+    let html = fs.readFileSync(file, 'utf8');
+    if (HOME_THEME_MARKERS.some((m) => html.includes(m))) {
+      throw new Error('generate-static-routes: ' + rel + ' still has an unbuilt home theme placeholder');
+    }
+    if (/href=["']\/theme\/home-theme\.css["']/.test(html)) {
+      throw new Error('generate-static-routes: ' + rel + ' must not link /theme/home-theme.css');
+    }
+    const start = html.indexOf(HOME_THEME_START);
+    const end = html.indexOf(HOME_THEME_END);
+    if (start === -1 || end === -1 || end < start) {
+      throw new Error('generate-static-routes: ' + rel + ' is missing HOME-THEME markers');
+    }
+    const next = html.slice(0, start) + block + html.slice(end + HOME_THEME_END.length);
+    if (next !== html) fs.writeFileSync(file, next, 'utf8');
+    const written = fs.readFileSync(file, 'utf8');
+    if (HOME_THEME_MARKERS.some((m) => written.includes(m)) || !written.includes(HOME_THEME_START)) {
+      throw new Error('generate-static-routes: ' + rel + ' home theme was not inlined');
+    }
+    console.log('  ' + rel.padEnd(32) + ' -> inlined theme/home-theme.css');
+  }
+}
+
 function extractRoutes(scriptSource) {
   const literal = extractBalancedBlock(scriptSource, 'const ROUTES = {');
   // Safe: this is our own authored source, extracted from our own repo file.
@@ -375,6 +432,9 @@ function main() {
   if (written !== expectedCount) {
     throw new Error(`generate-static-routes: wrote ${written} files but expected ${expectedCount}`);
   }
+
+  console.log('\ngenerate-static-routes: refreshing inlined home theme on committed standalone pages');
+  refreshStandaloneHomeTheme();
 }
 
 main();
