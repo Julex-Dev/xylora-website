@@ -10,7 +10,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="Xylora Digital"><meta property="og:title" content="Agent-Ready: Get picked by AI | Xylora Digital"><meta property="og:description" content="Is your business being named when customers ask ChatGPT, Gemini or Claude? Free 1-minute AI Check."><meta property="og:url" content="https://xyloradigital.com/agent-ready"><meta property="og:image" content="https://xyloradigital.com/images/agent-ready-og.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" onload="this.onload=null;this.rel='stylesheet';window.xyloraLoadFonts&&window.xyloraLoadFonts()">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap"></noscript>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
@@ -507,7 +507,29 @@ html.fonts-ready .journey button b{font-family:'Bricolage Grotesque','Bricolage 
 <!-- Vercel Web Analytics (cookieless page views) -->
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
-<script>(function(){function ready(){try{var loaded=function(family,weight){var ok=false;document.fonts.forEach(function(f){if(String(f.family).replace(/["']/g,"")===family&&String(f.weight)===String(weight)&&f.status==="loaded")ok=true});return ok&&document.fonts.check(weight+' 1em "'+family+'"')};if(loaded("DM Sans","400")&&loaded("DM Sans","700")&&loaded("Bricolage Grotesque","800")){document.documentElement.classList.add("fonts-ready");return true}}catch(e){}return false}if(!ready()){if(document.fonts&&document.fonts.addEventListener){document.fonts.addEventListener('loadingdone',ready)}if(document.fonts&&document.fonts.ready){document.fonts.ready.then(ready)}var n=0,t=setInterval(function(){if(ready()||++n>40)clearInterval(t)},50)}})();</script>
+<script>
+window.xyloraLoadFonts=function(){
+  if(window.__xyloraFontsLoading||document.documentElement.classList.contains('fonts-ready'))return;
+  var cssReady=[].some.call(document.querySelectorAll('link[href*="fonts.googleapis.com/css2"]'),function(l){return l.rel==='stylesheet'||!!l.sheet});
+  if(!cssReady)return;
+  if(!document.fonts||!document.fonts.load){document.documentElement.classList.add('fonts-ready');return}
+  window.__xyloraFontsLoading=true;
+  Promise.all([
+    document.fonts.load('400 1em "DM Sans"'),
+    document.fonts.load('700 1em "DM Sans"'),
+    document.fonts.load('800 1em "Bricolage Grotesque"')
+  ]).then(function(){
+    document.documentElement.classList.add('fonts-ready');
+  }).catch(function(){window.__xyloraFontsLoading=false});
+};
+(function(){
+  var links=document.querySelectorAll('link[href*="fonts.googleapis.com/css2"]');
+  for(var i=0;i<links.length;i++){
+    if(links[i].rel==='stylesheet'||links[i].sheet){window.xyloraLoadFonts();return}
+    links[i].addEventListener('load',function(){window.xyloraLoadFonts()});
+  }
+})();
+</script>
 </head>
 <body>
 <script src="/site-notice.js"></script>
@@ -647,7 +669,7 @@ html.fonts-ready .journey button b{font-family:'Bricolage Grotesque','Bricolage 
   <div class="cols">
     <div><div class="logo" style="margin-bottom:12px;color:#fff">Xylora Digital</div><p>Websites, AI tools and automation for local businesses. Built with AI, checked by our team. Serving the Blue Mountains, Sydney, Western Sydney &amp; surrounds.</p></div>
     <div><h5>Services</h5><a href="/services/marketing#websites">Websites</a><a href="/services/marketing#seo">SEO</a><a href="/services/ai-website-assistant">AI Assistant</a><a href="/services/software-apps">Apps &amp; Software</a></div>
-    <div><h5>Company</h5><a href="/#how-we-use-ai">How we use AI</a><a href="/portfolio">Work</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/blog">Blog</a><a href="/newsletter">Newsletter</a><a href="/pricing">Pricing</a><a href="/faq">FAQ</a></div>
+    <div><h5>Company</h5><a href="/#how-we-use-ai">How we use AI</a><a href="/portfolio">Work</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/blog">Blog</a><a href="/newsletter">Newsletter</a><a href="/pricing">Pricing</a><a href="/faq">FAQ</a><a href="/privacy">Privacy</a><a href="/agent-ready/terms">Terms</a></div>
     <div><h5>Get in touch</h5><a href="/book" target="_blank" rel="noopener">Book a call</a><a href="mailto:hello@xyloradigital.com">hello@xyloradigital.com</a><a href="tel:0490393579">0490 393 579</a></div>
   </div>
   <div class="footer-areas">
