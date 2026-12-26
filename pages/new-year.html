@@ -193,87 +193,14 @@
  }
 }
 </script>
-<style>
-/* Metric-matched fallbacks so the swap from local fonts to DM Sans / Bricolage Grotesque does not reflow the bonus cards. */
-@font-face{font-family:"DM Sans Fallback";src:local("Arial"),local("Liberation Sans"),local("Arimo"),local("Helvetica Neue"),local("Helvetica");font-weight:400;font-style:normal;size-adjust:100%;ascent-override:99.2%;descent-override:31%;line-gap-override:0%}
-@font-face{font-family:"DM Sans Fallback";src:local("Arial Bold"),local("Arial"),local("Liberation Sans Bold"),local("Arimo Bold"),local("Helvetica Neue Bold"),local("Helvetica Bold");font-weight:500 700;font-style:normal;size-adjust:100%;ascent-override:99.2%;descent-override:31%;line-gap-override:0%}
-@font-face{font-family:"Bricolage Grotesque Fallback";src:local("Arial Bold"),local("Arial"),local("Liberation Sans Bold"),local("Arimo Bold"),local("Helvetica Neue Bold"),local("Helvetica Bold");font-weight:700 800;font-style:normal;size-adjust:100%;ascent-override:93%;descent-override:27%;line-gap-override:0%}
-:root{
-  --green:#00B37E;--green-h:#009068;--ink:#0D0F0E;--amber:#E8A020;
-  --bg:#0D0F0E;--bg2:#131715;--card:#171c19;--line:rgba(255,255,255,.09);
-  --text:#EEF3F0;--mute:#9AA8A1;--glow:rgba(0,179,126,.35);--r:20px;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;color-scheme:dark;overflow-x:clip}
-body{background:var(--bg);color:var(--text);font-family:'DM Sans','DM Sans Fallback',system-ui,sans-serif;line-height:1.7;overflow-x:clip;-webkit-font-smoothing:antialiased}
-a{color:inherit;text-decoration:none}
-h1,h2,h3{font-family:'Bricolage Grotesque','Bricolage Grotesque Fallback',system-ui,sans-serif;line-height:1.12;letter-spacing:-.02em}
-.wrap{max-width:1160px;margin:0 auto;padding:0 22px;min-width:0}
-/* Header only. Footer areas are also a nav, and must not stick over this bar. */
-body > nav{position:sticky;top:0;z-index:100;backdrop-filter:blur(16px);background:rgba(13,15,14,.7);border-bottom:1px solid var(--line)}
-body > nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
-.logo{display:flex;align-items:center;gap:10px;font-family:'Bricolage Grotesque','Bricolage Grotesque Fallback',system-ui,sans-serif;font-weight:800;font-size:1.25rem;min-width:0}
-.logo svg{width:30px;height:30px;flex:none}
-.links{display:flex;gap:26px;font-size:.95rem;color:var(--mute)}
-.links a:hover{color:#fff}
-.links a:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:4px}
-.nav-actions{display:flex;gap:14px;align-items:center;flex:none}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 24px;border-radius:999px;font-weight:700;font-size:.97rem;transition:transform .25s,box-shadow .25s,background .25s}
-.btn-p{background:var(--green);color:#04120d}
-.btn-p:hover{background:#00d494;transform:translateY(-2px);box-shadow:0 10px 36px -6px var(--glow)}
-.btn-g{border:1px solid var(--line);background:rgba(255,255,255,.04)}
-.btn-g:hover{border-color:var(--green);transform:translateY(-2px)}
-.btn-s{padding:9px 18px;font-size:.88rem}
-.btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
-.btn-enq{white-space:nowrap}.links .l-enq{display:none}
-@media(max-width:520px){.btn-enq{display:none}.links .l-enq{display:block}}
-.burger{display:none;font-size:1.5rem;background:none;border:0;color:inherit;cursor:pointer;padding:4px}
-.burger:focus-visible{outline:2px solid #fff;outline-offset:3px}
-@media(max-width:860px){
-  .links{display:none}
-  .burger{display:block}
-  .links.open{display:flex;position:absolute;top:68px;left:0;right:0;flex-direction:column;background:#0d0f0e;padding:20px 24px;border-bottom:1px solid var(--line);gap:18px;z-index:100}
-}
-@media(max-width:420px){
-  .wrap{padding:0 14px}
-  .logo{font-size:1.02rem;gap:6px}
-  .logo svg{width:24px;height:24px}
-  .nav-actions{gap:8px}
-  .btn-s{padding:8px 10px;font-size:.8rem}
-}
-section{padding:72px 0}
-.prose{max-width:760px}
-.prose p{margin-bottom:14px;color:#d5e0da;overflow-wrap:anywhere}
-h1{font-size:clamp(2.15rem,4.6vw,3.35rem);font-weight:800;margin-bottom:18px;color:#fff}
-h2{font-size:clamp(1.7rem,3.4vw,2.4rem);font-weight:800;margin-bottom:14px}
-.sub{font-size:1.15rem;color:var(--mute);max-width:40rem}
-.band{background:var(--bg2)}
-.bonuses{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.bonuses li{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--green);border-radius:16px;padding:18px;color:#d5e0da;min-width:0;overflow-wrap:anywhere}
-.bonuses strong{color:#fff;font-weight:700}
-.steps{list-style:none;margin:18px 0 28px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;counter-reset:step}
-.steps li{counter-increment:step;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;color:#d5e0da;min-width:0;overflow-wrap:anywhere}
-.steps li::before{content:counter(step);display:grid;place-items:center;width:32px;height:32px;margin-bottom:12px;border-radius:50%;background:rgba(0,179,126,.16);color:var(--green);font-family:'Bricolage Grotesque','Bricolage Grotesque Fallback',system-ui,sans-serif;font-weight:800}
-.fine{margin-top:16px;margin-bottom:0;font-size:.85rem;line-height:1.5;color:var(--mute)}
-footer{border-top:1px solid var(--line);padding:50px 0 30px;color:var(--mute);font-size:.9rem}
-footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:30px;margin-bottom:34px}
-footer h5{color:#fff;margin-bottom:12px;font-family:'Bricolage Grotesque','Bricolage Grotesque Fallback',system-ui,sans-serif;font-size:1rem}
-footer .cols a{display:block;margin-bottom:8px}
-footer .cols a:hover{color:var(--green)}
-footer a:focus-visible{outline:2px solid #fff;outline-offset:3px}
-@media(max-width:800px){.bonuses,.steps{grid-template-columns:1fr}}
-@media(max-width:700px){footer .cols{grid-template-columns:1fr 1fr}section{padding:56px 0}}
-footer .footer-areas{margin:4px 0 28px;max-width:100%;min-width:0}
-footer .footer-areas h5{color:#fff;margin:0 0 12px;font-family:'Bricolage Grotesque','Bricolage Grotesque Fallback',system-ui,sans-serif;font-size:1rem;font-weight:700}
-footer .footer-areas-nav{display:flex;flex-wrap:wrap;gap:8px 14px;max-width:100%;min-width:0}
-footer .footer-areas-nav a{display:inline;margin:0;white-space:normal;max-width:100%;min-width:0;overflow-wrap:anywhere;flex:0 1 auto}
-footer .footer-areas-nav a:hover{color:var(--green)}
-</style>
+<!-- INLINE:theme/home-theme.css -->
 <!-- Vercel Web Analytics (cookieless page views) -->
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
+<script>document.documentElement.classList.add('js');(function(){function ready(){try{if(document.fonts.check('400 1em "DM Sans"')&&document.fonts.check('800 1em "Bricolage Grotesque"')){document.documentElement.classList.add('fonts-ready');return true}}catch(e){}return false}if(!ready()){if(document.fonts&&document.fonts.addEventListener){document.fonts.addEventListener('loadingdone',ready)}if(document.fonts&&document.fonts.ready){document.fonts.ready.then(ready)}var n=0,t=setInterval(function(){if(ready()||++n>40)clearInterval(t)},50)}})();</script>
 </head>
 <body>
+<div id="prog"></div><div id="cursor"></div>
 <nav><div class="wrap">
   <a class="logo" href="/">
     <svg viewBox="0 0 40 40"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00E0A0"/><stop offset="1" stop-color="#007a56"/></linearGradient></defs><path d="M4 4h9l7 10 7-10h9L25 20l11 16h-9l-7-10-7 10H4l11-16z" fill="url(#lg)"/><path d="M20 15l1.6 3.4L25 20l-3.4 1.6L20 25l-1.6-3.4L15 20l3.4-1.6z" fill="#fff"/></svg>
@@ -290,15 +217,15 @@ footer .footer-areas-nav a:hover{color:var(--green)}
 </div></nav>
 
 <main>
-<section>
-  <div class="wrap prose">
+<section class="hero">
+  <div class="wrap prose rv">
     <h1>New Year. New site.</h1>
     <p class="sub">Start 2027 with a website that helps you get found, get booked and get chosen. Websites from $50.</p>
   </div>
 </section>
 
 <section class="band">
-  <div class="wrap prose">
+  <div class="wrap prose rv">
     <h2>Two bonuses with your new site</h2>
     <p>Enquire between 28 December and 18 February and your website comes with:</p>
     <ul class="bonuses">
@@ -309,14 +236,14 @@ footer .footer-areas-nav a:hover{color:var(--green)}
 </section>
 
 <section>
-  <div class="wrap prose">
+  <div class="wrap prose rv">
     <h2>What does it cost?</h2>
     <p>Websites start from $50. Every business is different, so we'll give you a free quote and keep it as low as possible.</p>
   </div>
 </section>
 
-<section class="band">
-  <div class="wrap prose">
+<section class="band" id="cta">
+  <div class="wrap prose rv">
     <h2>How it works</h2>
     <p>Run a trade business? See <a href="/tradie-websites">tradie websites</a>.</p>
     <ol class="steps">
@@ -324,7 +251,7 @@ footer .footer-areas-nav a:hover{color:var(--green)}
       <li>Get your free quote.</li>
       <li>We build your site, and your bonuses come with it.</li>
     </ol>
-    <a class="btn btn-p" href="/book">Book your free call</a>
+    <div class="cta-row"><a class="btn btn-p" href="/book">Book your free call</a></div>
     <p class="fine">Open to enquiries made by 18 February 2027. No limit on spots.</p>
   </div>
 </section>
@@ -358,9 +285,50 @@ footer .footer-areas-nav a:hover{color:var(--green)}
   <p>© 2026 Xylora Digital.</p>
 </div></footer>
 <script>
-document.querySelectorAll('.links a').forEach(function (a) {
-  a.addEventListener('click', function () { document.getElementById('links').classList.remove('open'); });
-});
+document.documentElement.classList.add('js');
+(function () {
+  var links = document.getElementById('links');
+  if (links) {
+    links.querySelectorAll('a').forEach(function (a) {
+      a.addEventListener('click', function () { links.classList.remove('open'); });
+    });
+  }
+  var prog = document.getElementById('prog');
+  if (prog) {
+    addEventListener('scroll', function () {
+      var h = document.documentElement;
+      var max = h.scrollHeight - innerHeight;
+      prog.style.width = (max > 0 ? (scrollY / max) * 100 : 0) + '%';
+    }, { passive: true });
+  }
+  var cursor = document.getElementById('cursor');
+  if (cursor) {
+    addEventListener('mousemove', function (e) {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top = e.clientY + 'px';
+    });
+  }
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.rv').forEach(function (el) { io.observe(el); });
+  } else {
+    document.querySelectorAll('.rv').forEach(function (el) { el.classList.add('in'); });
+  }
+  document.querySelectorAll('.q button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var item = btn.parentElement;
+      var open = item.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+})();
 </script>
 <script src="https://xylora-agent.julian-20b.workers.dev/widget.js" data-tenant="xylora" async></script>
 </body>

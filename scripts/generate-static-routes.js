@@ -137,6 +137,40 @@ function injectSiteNotice(html) {
   return html.replace(bodyOpen, (m) => m + '\n' + SITE_NOTICE_TAG);
 }
 
+/*
+ * Shared home inner-page CSS is authored once in theme/home-theme.css and
+ * inlined into any pages/*.html that contains a placeholder marker. Pages
+ * never link /theme/home-theme.css, so there is no extra blocking request.
+ */
+const HOME_THEME_CSS_PATH = path.join(ROOT, 'theme', 'home-theme.css');
+const HOME_THEME_MARKERS = [
+  '<!-- INLINE:theme/home-theme.css -->',
+  '/* INLINE:theme/home-theme.css */',
+];
+function inlineHomeTheme(html) {
+  const marker = HOME_THEME_MARKERS.find((m) => html.includes(m));
+  if (!marker) return html;
+  if (!fs.existsSync(HOME_THEME_CSS_PATH)) {
+    throw new Error('generate-static-routes: theme/home-theme.css is missing');
+  }
+  const css = fs.readFileSync(HOME_THEME_CSS_PATH, 'utf8');
+  if (css.includes('</style')) {
+    throw new Error('generate-static-routes: theme/home-theme.css must not contain </style');
+  }
+  const styleTag = '<style>\n' + css + '\n</style>';
+  let out = html;
+  for (const m of HOME_THEME_MARKERS) {
+    out = out.split(m).join(styleTag);
+  }
+  if (HOME_THEME_MARKERS.some((m) => out.includes(m))) {
+    throw new Error('generate-static-routes: home theme placeholder was not fully inlined');
+  }
+  if (/href=["']\/theme\/home-theme\.css["']/.test(out)) {
+    throw new Error('generate-static-routes: pages must not link /theme/home-theme.css');
+  }
+  return out;
+}
+
 function extractRoutes(scriptSource) {
   const literal = extractBalancedBlock(scriptSource, 'const ROUTES = {');
   // Safe: this is our own authored source, extracted from our own repo file.
@@ -322,7 +356,7 @@ function main() {
     const standalonePath = path.join(ROOT, 'pages', (PAGE_ALIAS[key] || key) + '.html');
     const routeBase = fs.existsSync(standalonePath) ? fs.readFileSync(standalonePath, 'utf8') : baseHtml;
     const outHtml = assertSingleH1(
-      applyServicePageH1(injectSiteNotice(buildRouteHtml(routeBase, route, faqSchemaByPage[key])), key),
+      applyServicePageH1(injectSiteNotice(buildRouteHtml(inlineHomeTheme(routeBase), route, faqSchemaByPage[key])), key),
       key
     );
 
