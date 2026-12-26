@@ -1,5 +1,5 @@
-/* Shared home inner-page theme for standalone landing pages.
-   Inlined at build time by scripts/generate-static-routes.js.
+/* Shared home inner-page theme for standalone pages and the blog.
+   Inlined at build time by scripts/generate-static-routes.js and scripts/build-blog.js.
    Visual language matches pages/about.html and pages/dental-seo.html. */
 
 /* Metric-matched fallbacks so the swap from local fonts to DM Sans / Bricolage Grotesque does not reflow. */
@@ -33,6 +33,12 @@ h2{font-size:clamp(2.1rem,5vw,3.6rem);font-weight:800;margin-bottom:16px}
 h3{font-size:1.25rem;font-weight:700;margin-bottom:8px}
 .lead,.sub{color:var(--copy);font-size:1.12rem;max-width:720px}
 .grad{background:linear-gradient(100deg,#00E0A0,#00B37E 45%,#E8A020);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hide{display:none!important}
+.pd{font-style:normal;color:inherit}
+.g3{display:inline-block;background:linear-gradient(170deg,#00E0A0 0%,#00B37E 50%,#E8A020 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.inl{color:var(--green);font-weight:700;white-space:nowrap;cursor:pointer}
+.inl:hover{text-decoration:underline}
+.mag{display:inline-block}
 
 /* progress + cursor glow */
 #prog{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--green),var(--amber));z-index:200;box-shadow:0 0 12px var(--green)}
@@ -103,6 +109,37 @@ html.fonts-ready .logo{font-family:'Bricolage Grotesque','Bricolage Grotesque Fa
 .panel p,.panel li{color:var(--copy)}
 .panel h3{margin-bottom:10px}
 .panel ul,.panel ol{margin:12px 0 0 1.15em}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}}
+
+/* shared inner-page components used by about, contact, audit, SEO and newsletter */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:28px 24px}
+.stat .n{font-family:'Bricolage Grotesque Fallback','Liberation Sans',Arial,sans-serif;font-weight:800;font-size:clamp(2.2rem,4.5vw,3.4rem);color:var(--green);line-height:1}
+html.fonts-ready .stat .n{font-family:'Bricolage Grotesque','Bricolage Grotesque Fallback','Liberation Sans',Arial,sans-serif}
+.stat p{color:var(--mute);margin-top:10px;font-size:.95rem}
+@media(max-width:800px){.stats{grid-template-columns:1fr 1fr}}
+.aigrid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:44px}
+.al{margin:14px 0 0 18px;color:#c9d6cf;display:grid;gap:10px}
+@media(max-width:800px){.aigrid{grid-template-columns:1fr}}
+.hiw{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:.9rem}
+.hiw>b{display:block;color:var(--green);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+.hiw div{display:flex;gap:10px;margin-bottom:10px;color:#c9d6cf;align-items:flex-start}
+.hiw i{font-style:normal;flex:none;min-width:62px;text-align:center;font-weight:700;font-size:.72rem;padding:3px 9px;border-radius:99px}
+.hiw i.ai{background:rgba(0,179,126,.18);color:var(--green)}
+.hiw i.ju{background:rgba(232,160,32,.18);color:var(--amber)}
+.hiw i.pa{background:rgba(255,255,255,.1);color:#ddd}
+.hiw small{display:block;color:var(--mute);margin-top:4px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-top:44px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:30px;cursor:pointer;position:relative;transition:transform .3s,border-color .3s;display:block}
+.tile:hover{transform:translateY(-6px);border-color:var(--green)}
+.tile h3{font-size:1.5rem;margin-bottom:8px}
+.tile p{color:var(--mute)}
+.tile span{position:absolute;right:26px;top:26px;font-size:1.6rem;color:var(--green);transition:transform .3s}
+.tile:hover span{transform:translateX(6px)}
+.tile:last-child:nth-child(odd){grid-column:1/-1}
+@media(max-width:700px){.tiles{grid-template-columns:1fr}}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tags span{font-size:.74rem;font-weight:700;letter-spacing:.04em;color:var(--green);border:1px solid rgba(0,179,126,.35);border-radius:99px;padding:3px 11px}
 .cards{display:grid;gap:18px;margin-top:22px}
 .cards.c2{grid-template-columns:1fr 1fr}
 .cards.c3{grid-template-columns:repeat(3,1fr)}

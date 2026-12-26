@@ -44,6 +44,36 @@ const INDEX_HTML_PATH = path.join(ROOT, 'index.html');
 const SITEMAP_PATH = path.join(ROOT, 'sitemap.xml');
 const LLMS_PATH = path.join(ROOT, 'llms.txt');
 
+/*
+ * Shared home inner-page CSS is authored once in theme/home-theme.css and
+ * inlined into pages/blog-template.html at build time. Blog pages never link
+ * /theme/home-theme.css, so there is no extra blocking request.
+ */
+const HOME_THEME_CSS_PATH = path.join(ROOT, 'theme', 'home-theme.css');
+const HOME_THEME_MARKERS = [
+  '<!-- INLINE:theme/home-theme.css -->',
+  '/* INLINE:theme/home-theme.css */',
+];
+function inlineHomeTheme(html) {
+  const marker = HOME_THEME_MARKERS.find((m) => html.includes(m));
+  if (!marker) fail('pages/blog-template.html is missing the theme/home-theme.css inline placeholder');
+  if (!fs.existsSync(HOME_THEME_CSS_PATH)) fail('theme/home-theme.css is missing');
+  const css = fs.readFileSync(HOME_THEME_CSS_PATH, 'utf8');
+  if (css.includes('</style')) fail('theme/home-theme.css must not contain </style');
+  const styleTag = '<style>\n' + css + '\n</style>';
+  let out = html;
+  for (const m of HOME_THEME_MARKERS) {
+    out = out.split(m).join(styleTag);
+  }
+  if (HOME_THEME_MARKERS.some((m) => out.includes(m))) {
+    fail('home theme placeholder was not fully inlined');
+  }
+  if (/href=["']\/theme\/home-theme\.css["']/.test(out)) {
+    fail('blog pages must not link /theme/home-theme.css');
+  }
+  return out;
+}
+
 const SITE = 'https://xyloradigital.com';
 const BLOG_URL = SITE + '/blog';
 const BLOG_TITLE = 'Blog | Xylora Digital';
@@ -408,13 +438,15 @@ function postPageHtml(template, post, bodyHtml, businessLd) {
   <div class="prose">
 ${bodyHtml}
   </div>
-  <aside class="bp-cta">
-    <h2>Want help with this for your business?</h2>
-    <p>Book a free discovery call and we'll talk through what would make the biggest difference.</p>
-    <a class="btn btn-p" href="/book" target="_blank" rel="noopener">Book a free call</a>
-  </aside>
   <div class="bp-foot"><a class="inl" href="/blog">← All posts</a><a class="inl" href="/blog/rss.xml">RSS feed</a></div>
-</div></article>`;
+</div></article>
+<section id="cta">
+  <div class="wrap">
+    <h2>Want help with this for your business?</h2>
+    <p class="lead">Book a free discovery call and we'll talk through what would make the biggest difference.</p>
+    <div class="cta-row"><a class="btn btn-p" href="/book" target="_blank" rel="noopener">Book a free call</a></div>
+  </div>
+</section>`;
 
   return fillTemplate(template, {
     TITLE: esc(pageTitle),
@@ -478,7 +510,7 @@ ${items}
 // ---------- main ----------
 
 async function main() {
-  const template = fs.readFileSync(TEMPLATE_PATH, 'utf8');
+  const template = inlineHomeTheme(fs.readFileSync(TEMPLATE_PATH, 'utf8'));
   const indexHtml = fs.readFileSync(INDEX_HTML_PATH, 'utf8');
   const bizMatch = indexHtml.match(/<script type="application\/ld\+json" id="xylora-business-data">[\s\S]*?<\/script>/);
   if (!bizMatch) fail('could not find the xylora-business-data JSON-LD in index.html');
