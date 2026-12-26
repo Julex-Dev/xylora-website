@@ -146,6 +146,12 @@ const ROUTES = {
     title: 'Tradie Websites | Blue Mountains, Penrith & Western Sydney',
     desc: 'Tradie websites for the Blue Mountains, Penrith and Western Sydney, from $50, quoted per project. Tap-to-call, service suburbs and a quick quote form.'
   },
+  'website-care': {
+    path: '/website-care',
+    nav: null,
+    title: 'Website Care | Blue Mountains, Penrith & Western Sydney',
+    desc: 'Website hosting and care for Blue Mountains, Penrith and Western Sydney small businesses. We move your site to our stack and look after it.'
+  },
   'new-year': {
     path: '/new-year',
     nav: null,
