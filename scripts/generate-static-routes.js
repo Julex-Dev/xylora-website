@@ -121,20 +121,49 @@ function extractBalancedBlock(source, marker) {
 }
 
 /*
- * Site-wide notice: every generated route gets the shared banner script
- * (/site-notice.js) as the first thing inside <body>, so the notice lives in
- * one file instead of being pasted into each template. The pages this build
- * doesn't generate (index.html, agent-ready/, agent-ready/terms/, 404.html) include the
- * same line by hand. Skipped if a template already includes it.
+ * Site-wide notice: every generated route gets an in-flow notice slot plus
+ * the deferred banner script (/site-notice.js) as the first thing inside
+ * <body>, so the notice lives in one file instead of being pasted into each
+ * template. The slot holds layout until the deferred script swaps in the
+ * fixed banner, which keeps first paint free of a CDN round-trip and avoids
+ * CLS. The pages this build doesn't generate (index.html, agent-ready/,
+ * agent-ready/terms/, privacy/, 404.html) include the same markup by hand.
+ * A blocking tag already in the HTML is rewritten to defer.
  */
-const SITE_NOTICE_TAG = '<script src="/site-notice.js"></script>';
+const SITE_NOTICE_TAG = '<script src="/site-notice.js" defer></script>';
+const SITE_NOTICE_BLOCKING_TAG = '<script src="/site-notice.js"></script>';
+const SITE_NOTICE_SLOT =
+  '<div id="site-notice-slot" class="xsn-slot" aria-hidden="true">' +
+  '<div class="xsn-inner">' +
+  '<p class="xsn-text">We’re currently reviewing and updating our services. Some details on this site may change. For anything you’d like to know, email <a class="xsn-link" href="mailto:hello@xyloradigital.com">hello@xyloradigital.com</a>.</p>' +
+  '<span class="xsn-close" aria-hidden="true">&times;</span>' +
+  '</div></div>';
+const SITE_NOTICE_SLOT_STYLE =
+  '<style id="xsn-slot-style">' +
+  '.xsn-slot{position:relative;background:#0D0F0E;color:#E9EEEB;border-bottom:2px solid #E8A020;font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}' +
+  '.xsn-slot .xsn-inner{position:relative;max-width:1200px;margin:0 auto;padding:9px 52px;text-align:center;font-size:14px;line-height:1.5;font-weight:400;letter-spacing:0}' +
+  '.xsn-slot .xsn-text{margin:0}' +
+  '.xsn-slot .xsn-link{color:#00B37E;font-weight:500;text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}' +
+  '.xsn-slot .xsn-close{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;padding:0;background:none;border:0;color:#9AA8A1}' +
+  '@media(max-width:680px){.xsn-slot .xsn-inner{padding:8px 46px 8px 16px;font-size:13px;text-align:left}.xsn-slot .xsn-close{right:6px}}' +
+  '</style>';
 function injectSiteNotice(html) {
-  if (html.includes(SITE_NOTICE_TAG)) return html;
   const bodyOpen = /<body[^>]*>/i;
   if (!bodyOpen.test(html)) {
     throw new Error('generate-static-routes: no <body> tag found to inject the site notice into');
   }
-  return html.replace(bodyOpen, (m) => m + '\n' + SITE_NOTICE_TAG);
+  if (html.includes(SITE_NOTICE_BLOCKING_TAG)) {
+    html = html.split(SITE_NOTICE_BLOCKING_TAG).join(SITE_NOTICE_TAG);
+  }
+  const hasSlot = html.includes('id="site-notice-slot"');
+  const hasScript = html.includes(SITE_NOTICE_TAG);
+  const hasSlotStyle = html.includes('id="xsn-slot-style"') || html.includes('.xsn-slot{');
+  let injection = '';
+  if (!hasSlotStyle) injection += SITE_NOTICE_SLOT_STYLE + '\n';
+  if (!hasSlot) injection += SITE_NOTICE_SLOT + '\n';
+  if (!hasScript) injection += SITE_NOTICE_TAG;
+  if (!injection) return html;
+  return html.replace(bodyOpen, (m) => m + '\n' + injection);
 }
 
 /*
