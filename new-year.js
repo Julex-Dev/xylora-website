@@ -591,7 +591,7 @@
       var v = $(id).lastChild; [].forEach.call(v.querySelectorAll('.nm'), function (e) { e.textContent = n; });
       v.style.setProperty('--lw', Math.max(4, lw)); v.style.setProperty('--ln', Math.max(8, n.length));
     });
-    document.querySelector('[data-biz]').textContent = t || 'Your business';
+    [].forEach.call(document.querySelectorAll('[data-biz]'), function (e) { e.textContent = t || 'Your business'; });
   }
   function show(k) { look = k; render($('pc')); render($('ph')); name(); }
   biz.addEventListener('input', name);
@@ -606,19 +606,6 @@
 
   /* ---------------- offer ---------------- */
   [].forEach.call(document.querySelectorAll('[data-see]'), function (e) { once(e, function () { e.classList.add('in'); }, { threshold: .45 }); });
-  var ticks = '';
-  for (var i = 0; i < 60; i++) ticks += '<path d="M170 ' + (i % 5 ? 18 : 8) + 'V44" transform="rotate(' + i * 6 + ' 170 170)" stroke="#fff" stroke-opacity=".2" stroke-width="' + (i % 5 ? 4 : 7) + '" stroke-linecap="round"/>';
-  $('ticks').innerHTML = ticks;
-  var tk = $('ticks').children, dial = $('dial'), wait = false;
-  function wind() {
-    wait = false;
-    var b = dial.getBoundingClientRect(), k = calm ? .7 : clamp((innerHeight - b.top) / (innerHeight + b.height)), m = -k * 900 + 60;
-    if (b.bottom < -50 || b.top > innerHeight + 50) return;
-    $('mh').setAttribute('transform', 'rotate(' + m + ' 170 170)'); $('hh').setAttribute('transform', 'rotate(' + (m / 12 - 50) + ' 170 170)');
-    for (var i = 0; i < 60; i++) { var on = 60 - i <= k * 66; tk[i].setAttribute('stroke', on ? '#00B37E' : '#fff'); tk[i].setAttribute('stroke-opacity', on ? 1 : .2); }
-  }
-  addEventListener('scroll', function () { if (!wait) { wait = true; requestAnimationFrame(wind); } }, { passive: true }); wind();
-
   // Offer window: 28 Dec 2026 to 18 Feb 2027, counted in Sydney dates
   var day = 864e5, start = Date.UTC(2026, 11, 28), end = Date.UTC(2027, 1, 18), today;
   try { var f = new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Sydney' }).format(new Date()).split('-'); today = Date.UTC(+f[0], f[1] - 1, +f[2]); } catch (e) { today = Date.now(); }

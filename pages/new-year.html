@@ -223,6 +223,7 @@
 .deal li+li{display:flex;align-items:center;gap:9px}
 .deal svg{width:22px;height:22px;flex:none;color:var(--wattle);filter:drop-shadow(0 1px 3px rgba(12,12,48,.5))}
 .ends{margin-top:12px}
+@media(min-width:900px){.intro-row{flex-wrap:nowrap}.intro-row .btn{flex:none}}
 .sm{display:none}
 @media(max-width:760px){.lg{display:none}.sm{display:inline}}
 #play,#more,#cap{display:none}
@@ -416,8 +417,20 @@ html:not(.js) #try,html:not(.js) .finale .btn-g{display:none}
 .list span:before{content:"";width:16px;height:16px;border-radius:50%;flex:none;background:#00805a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2'%3E%3Cpath d='M4.5 8.3l2.3 2.3 4.6-5'/%3E%3C/svg%3E")}
 .js .map .pin{transform:translateY(-300px)}.js .map.in .pin{transform:none;transition:transform .75s cubic-bezier(.3,1.5,.5,1) .25s}
 .js .map .list span{opacity:.18}.js .map.in .list span{opacity:1;transition:opacity .3s}.map.in .list span:nth-of-type(1){transition-delay:1s}.map.in .list span:nth-of-type(2){transition-delay:1.35s}.map.in .list span:nth-of-type(3){transition-delay:1.7s}
-.dial{height:340px;display:block;width:100%;max-width:340px;margin:0 auto}
-@media(max-width:860px){.plus{grid-template-columns:1fr}.map{height:320px}.dial{height:290px}}
+.chat{position:relative;height:340px;border-radius:14px;background:#e9efe9;color:#1b211e;display:flex;flex-direction:column;overflow:hidden}
+.chat-h{background:#00805a;color:#fff;padding:13px 18px;display:flex;flex-direction:column;line-height:1.25;padding-right:150px}
+.chat-h b{font:700 1.1rem/1.2 'Bricolage Grotesque','DM Sans',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-h span{font-size:.88rem}
+.chat-b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:9px;padding:16px}
+.chat-b i{font-style:normal;font-size:.98rem;line-height:1.35;padding:9px 14px;border-radius:14px;max-width:82%}
+.chat-b .bot{align-self:flex-start;background:#fff;border-bottom-left-radius:3px}
+.chat-b .you{align-self:flex-end;background:#0d3b2d;color:#fff;border-bottom-right-radius:3px}
+.chat-off{position:absolute;right:14px;top:14px;background:var(--wattle);color:#1a1440;border-radius:10px;padding:9px 13px;font:800 1.45rem/1 'Bricolage Grotesque','DM Sans',sans-serif;text-align:center}
+.chat-off small{display:block;font:700 .82rem/1.2 'DM Sans',sans-serif;margin-top:3px}
+.js .chat-b i{opacity:0;transform:translateY(12px)}.js .chat.in i{opacity:1;transform:none;transition:opacity .35s,transform .35s}
+.chat.in i:nth-child(1){transition-delay:.2s!important}.chat.in i:nth-child(2){transition-delay:1.1s!important}.chat.in i:nth-child(3){transition-delay:2s!important}.chat.in i:nth-child(4){transition-delay:2.9s!important}
+@media(prefers-reduced-motion:reduce){.js .chat-b i{opacity:1;transform:none;transition:none!important}}
+@media(max-width:860px){.plus{grid-template-columns:1fr}.map{height:320px}.chat{height:auto;min-height:330px}.chat-b{padding-top:34px}}
 .days{margin-top:clamp(70px,9vw,110px)}
 .days h3{font-size:clamp(1.6rem,2.7vw,2.3rem);line-height:1.1;margin-bottom:24px;color:#fff}
 .strip{display:grid;grid-template-columns:repeat(53,1fr);gap:clamp(1px,.35vw,5px);height:74px;align-items:end}
@@ -469,7 +482,7 @@ html:not(.js) #try,html:not(.js) .finale .btn-g{display:none}
       <div class="intro-row">
         <div>
           <p>Start 2027 with a website that helps you get found, get booked and get chosen.</p>
-          <ul class="deal"><li>Websites from $50</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.500l5.500 5.500L20 6.500"/></svg>Free Google Business Profile tune-up</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.500l5.500 5.500L20 6.500"/></svg>Early access to Time Back</li></ul>
+          <ul class="deal"><li>Websites from $50</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.500l5.500 5.500L20 6.500"/></svg>Free Google Business Profile tune-up</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.500l5.500 5.500L20 6.500"/></svg>50% off our AI Website Assistant for 3 months (optional)</li></ul>
           <p class="ends"><span class="lg">Both bonuses end 18 February.</span><span class="sm">Plus two bonuses until 18 February</span></p>
         </div>
         <a class="btn btn-p btn-s" href="/book">Book your free call</a>
@@ -547,8 +560,8 @@ html:not(.js) #try,html:not(.js) .finale .btn-g{display:none}
     <div class="price">
       <div class="fifty"><small>Websites from</small>$50</div>
       <div class="price-copy">
-        <h2>Plus two bonuses, on us.</h2>
-        <p>Every business is different, so we'll give you a free quote and keep it as low as possible. Enquire between 28 December and 18 February and both bonuses come with your website.</p>
+        <h2>Plus two bonuses.</h2>
+        <p>Every business is different, so we'll give you a free quote and keep it as low as possible. Enquire between 28 December and 18 February and both bonuses are yours.</p>
       </div>
     </div>
     <div class="plus">
@@ -562,9 +575,13 @@ html:not(.js) #try,html:not(.js) .finale .btn-g{display:none}
         <p>We set up or tidy your profile with your new site link, hours and categories, so your website and Maps listing launch together. One-time setup.</p>
       </div>
       <div>
-        <svg class="dial" id="dial" viewBox="0 0 340 340" aria-hidden="true"><g id="ticks"></g><circle cx="170" cy="170" r="112" fill="#0D0F0E"/><path id="hh" d="M170 178V104" stroke="#fff" stroke-width="11" stroke-linecap="round"/><path id="mh" d="M170 184V76" stroke="#FFC531" stroke-width="6" stroke-linecap="round"/><circle cx="170" cy="170" r="9" fill="#FFC531"/></svg>
-        <h3>Early access to Time Back</h3>
-        <p>Be one of the first to try our new automation service. We'll walk you through it on your call.</p>
+        <div class="chat" data-see aria-hidden="true">
+          <div class="chat-h"><b data-biz>Your business</b><span>Website assistant</span></div>
+          <div class="chat-b"><i class="you">Do you work in Springwood?</i><i class="bot">Yes, we do. What do you need help with?</i><i class="you">A quote, please.</i><i class="bot">Easy. What's your name and number?</i></div>
+          <div class="chat-off">50% off <small>for 3 months</small></div>
+        </div>
+        <h3>50% off our AI Website Assistant for your first 3 months</h3>
+        <p>An optional add-on for your new site. It chats with visitors day or night, answers their questions and takes down their details for you. After 3 months it goes to the normal monthly price.</p>
       </div>
     </div>
     <div class="days">
