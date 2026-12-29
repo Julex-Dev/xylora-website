@@ -39,7 +39,7 @@
   var rgb = function (c, a) { return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + (a == null ? 1 : a) + ')'; };
   var blend = function (a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; };
 
-  var city, plain, stars, ridges, houses, trees, sprigs, N = 6, mouse = { x: .5, y: .5, sx: 0, on: false };
+  var city, plain, stars, ridges, houses, trees, sprigs, N = 6, mouse = { x: .5, y: .5, sx: 0, sy: 0, on: false };
   function noise(r) {
     var v = []; for (var i = 0; i < 512; i++) v.push(r());
     return function (x) { var i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return lerp(v[i & 511], v[(i + 1) & 511], u); };
@@ -383,12 +383,9 @@
   var base = [1], R0 = function () { return Math.min(W, H) * .085; };
 
   // change the view; the sample headline follows
-  var onPlace = function () {};
   function go(n, now) {
     if (n === place) return;
     from = place; place = n; swAt = now;
-    var b = document.querySelector('#views input[value=' + n + ']'); if (b) b.checked = true;
-    onPlace();
   }
 
   /* ---------------- scroll-built site ---------------- */
@@ -417,39 +414,48 @@
     [].forEach.call(old.querySelectorAll('.op'), function (e, i) {
       bits.push({ e: e, a: .115 + i * .012, dx: (r() - .5) * .8, rot: (r() - .5) * 130, rx: (r() - .5) * 120, s: 1 + r() * .5 });
     });
-    var picked = false;
-    $('views').addEventListener('click', function () { picked = true; });
-
     /* The drone flight (new-year-3d.js) takes over from the 2D scene once it has loaded.
        At the top of the page it flies itself; during the rebuild the scroll flies it. */
-    var fly = null, HOLD = { mountains: .012, west: .385, sydney: .8 }, hold3d = /[?&]fly=hold\b/.test(location.search);
+    var fly = null, hold3d = /[?&]fly=hold\b/.test(location.search);
     function takeOff() {
       if (!window.NY3D) return;
       var c3 = document.createElement('canvas'); c3.id = 'sky3'; c3.setAttribute('aria-hidden', 'true');
       var g3 = null; try { g3 = window.NY3D(c3, W < 760); } catch (e) { console.warn(e); }
       if (!g3) return;
       cv.parentNode.insertBefore(c3, cv.nextSibling);
-      var s = HOLD[place], v = 0, veil = 0, was = 0, born = 0, scale = 1, slow = 0, n = 0, ms = 0, clock = 0;
+      var s = .008, v = 0, veil = 0, dark = 0, cut = false, was = 0, born = 0, scale = 1, slow = 0, n = -50, ms = 0, clock = 0, step = 1 / 60, light = null;
       var quit = function () { fly = null; c3.remove(); };
+      // critically damped glide with a speed limit: no snap when the scroll jumps
+      var glide = function (goal, time, top, dt) {
+        var o = 2 / time, x = o * dt, e = 1 / (1 + x + .48 * x * x + .235 * x * x * x), c = Math.max(-top * time, Math.min(top * time, s - goal)), g = s - c, k = (v + o * c) * dt;
+        v = (v - o * k) * e; s = g + (c + k) * e;
+      };
       fly = { frame: function (raw, t, now) {
-        var dt = was ? Math.min(.1, (now - was) / 1000) : .016, gap = now - was; was = now; clock += dt; if (!born) born = now;
+        var gap = was ? now - was : 16; was = now; if (!born) born = now;
+        // even out the frame times, so one late frame doesn't show as a jolt
+        step += (Math.min(.05, gap / 1000) - step) * .12; var dt = step; clock += dt;
         // match sharpness to what the device can keep up with; give up gracefully if it can't
-        if (gap < 1500) { ms += gap; if (++n === 45 || ms > 3000) { var avg = ms / n; n = ms = 0; if (!hold3d) {
+        if (gap < 1500 && ++n > 0) { ms += gap; if (n === 60 || ms > 3000) { var avg = ms / n; n = ms = 0; if (!hold3d) {
           if (avg > 140) { quit(); return false; }
           if (avg > 25) { if (scale > .5) scale = Math.max(.5, scale * (avg > 45 ? .65 : .82)); else if (avg > 55 && ++slow > 1) { quit(); return false; } }
         } } }
-        var q = seg(raw, 0, PRO), p = clamp((raw - PRO) / (1 - PRO)), goal;
-        if (q < .55) {
-          if (picked) { goal = HOLD[place] + .016 + .016 * Math.sin(clock * .16); v = 0; s += (goal - s) * (1 - Math.exp(-dt * 1.5)); }
-          else { v += (1 / 48 - v) * dt; s += v * dt; if (s >= 1) { s = 0; veil = 1; } }
-        } else { goal = lerp(.02, .795, seg(p, .2, .97)) + .006 * Math.sin(clock * .2) * seg(p, .9, 1); s += (goal - s) * (1 - Math.exp(-dt * 3.2)); v = 0; }
-        veil = s > .955 ? Math.max(veil, seg(s, .955, 1)) : Math.max(0, veil - dt * .8);
+        var q = seg(raw, 0, PRO), p = clamp((raw - PRO) / (1 - PRO));
+        if (q < .6) {
+          // cruising by itself; at the end it flies into the sun and fades back to the valley
+          cut = false; dark = Math.max(0, dark - dt * 1.4);
+          v += (1 / 66 - v) * (1 - Math.exp(-dt * .9)); s += v * dt;
+          if (s >= 1) { s = 0; veil = 1; }
+        } else {
+          // the rebuild starts over the suburbs at night; move there in the dark, behind the old site
+          if (!cut) { dark = Math.min(1, dark + dt * 3); if (dark >= 1 || Math.abs(s - .4) < .03) { if (dark >= 1) { s = .4; v = 0; } cut = true; } }
+          else { dark = Math.max(0, dark - dt * .9); glide(lerp(.4, .795, seg(p, .22, .96)) + .005 * Math.sin(clock * .16) * seg(p, .9, 1), 1.1, .085, dt); }
+        }
+        veil = s > .93 ? Math.max(veil, io3(seg(s, .93, .995))) : Math.max(0, veil - dt * .36);
+        light = light === null ? t : light + (t - light) * (1 - Math.exp(-dt * 2.6)); t = light;
         var a = seg(s, .26, .37), b = seg(s, .64, .78), pal = [];
         for (var i = 0; i < 6; i++) pal.push(blend(blend(mixIn(KEYS.mountains, i, t), mixIn(KEYS.west, i, t), a), mixIn(KEYS.sydney, i, t), b));
-        var here = s < .32 ? 'mountains' : s < .69 ? 'west' : 'sydney';
-        if (!picked && here !== place) { place = from = here; document.querySelector('#views input[value=' + here + ']').checked = true; }
         var d = Math.min(devicePixelRatio || 1, 1.6, Math.sqrt(2.4e6 / (W * H))) * scale;
-        if (!g3.render({ s: s, t: t, time: clock, mx: mouse.sx, my: mouse.on ? mouse.y - .5 : 0, pal: pal, w: Math.round(W * d), h: Math.round(H * d), veil: veil })) { quit(); return false; }
+        if (!g3.render({ s: s, t: t, time: clock, mx: mouse.sx, my: mouse.sy, pal: pal, w: Math.round(W * d), h: Math.round(H * d), veil: veil * veil * (3 - 2 * veil), dark: dark })) { quit(); return false; }
         c3.style.opacity = 1; return now - born > 1300;
       } };
     }
@@ -457,7 +463,6 @@
       var fetch3 = function () { var e = document.createElement('script'); e.src = '/new-year-3d.js'; e.onload = function () { setTimeout(takeOff, 60); }; document.body.appendChild(e); };
       if (document.readyState === 'complete') setTimeout(fetch3, 250); else addEventListener('load', function () { setTimeout(fetch3, 250); });
     }
-    $('views').addEventListener('change', function (e) { picked = true; go(e.target.value, performance.now()); });
     var cur = -1, dirty = true, seen = true, last = 0;
     function target() {
       var b = scene.getBoundingClientRect(), t = parseFloat(getComputedStyle(stage).top) || 0;
@@ -512,14 +517,14 @@
     function frame(now) {
       if (!seen) return;
       requestAnimationFrame(frame);
-      if (now - last < 15) return; last = now;
+      if (now - last < 6) return; var dt = Math.min(.05, (now - last) / 1000); last = now;
       var tg = target();
       if (cur < 0) cur = tg;
-      var was = cur; cur += (tg - cur) * .16; if (Math.abs(tg - cur) < .0002) cur = tg;
-      mouse.sx += ((mouse.on ? mouse.x - .5 : 0) - mouse.sx) * .06;
+      var was = cur; cur += (tg - cur) * (1 - Math.exp(-dt * 9)); if (Math.abs(tg - cur) < .0002) cur = tg;
+      var ease = 1 - Math.exp(-dt * 1.7); mouse.sx += ((mouse.on ? mouse.x - .5 : 0) - mouse.sx) * ease; mouse.sy += ((mouse.on ? mouse.y - .5 : 0) - mouse.sy) * ease;
       if (dirty || was !== cur) { paint(cur); dirty = false; }
-      // drift between the three views at the top of the page until the visitor picks one
-      if (!fly && !picked && cur < .015 && now - swAt > 7500) { if (swAt < 0) swAt = now; else { go(PLACES[(PLACES.indexOf(place) + 1) % 3], now); swAt = now; } }
+      // drift between the three views at the top of the page (2D scene only)
+      if (!fly && cur < .015 && now - swAt > 7500) { if (swAt < 0) swAt = now; else { go(PLACES[(PLACES.indexOf(place) + 1) % 3], now); swAt = now; } }
       morph = clamp((now - swAt) / SW); if (from === place) morph = 1;
       if (fly && fly.frame(cur, tOf(cur), now)) return;
       draw(tOf(cur), now);
@@ -527,6 +532,7 @@
     new ResizeObserver(function () { size(); dirty = true; }).observe(stage);
     new IntersectionObserver(function (es) { var v = es[0].isIntersecting; if (v && !seen) { seen = true; requestAnimationFrame(frame); } seen = v; }).observe(stage);
     if (matchMedia('(hover:hover)').matches) stage.addEventListener('pointermove', function (e) { var b = stage.getBoundingClientRect(); mouse.on = true; mouse.x = (e.clientX - b.left) / W; mouse.y = (e.clientY - b.top) / H; });
+    stage.addEventListener('pointerleave', function () { mouse.on = false; });
     // keyboard users tabbing to the finale button get taken to it
     fin.addEventListener('focusin', function () { if (cur < .9) scrollTo(0, scene.offsetTop + scene.offsetHeight); });
     // tapping the button plays the whole scene; any scroll, tap or key hands control back
@@ -545,8 +551,6 @@
   }
   if (calm || !('ResizeObserver' in window)) {
     size(); draw(1, 0);
-    onPlace = function () { from = place; draw(1, 0); };
-    $('views').addEventListener('change', function (e) { go(e.target.value, 0); });
     new ResizeObserver(function () { if (size()) draw(1, 0); }).observe(stage);
   } else live();
 

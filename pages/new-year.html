@@ -218,14 +218,12 @@
 .intro h1,.finale h2{text-shadow:0 2px 26px rgba(12,12,48,.34)}
 .intro p,.finale p{font-weight:500;color:#fff;text-shadow:0 1px 3px rgba(12,12,48,.45),0 0 20px rgba(12,12,48,.6)}
 .intro .btn{font-size:1.08rem;padding:17px 30px}
-.views{border:0;margin:clamp(16px,2.6vh,26px) 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-.views label{position:relative;cursor:pointer}
-.views input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-.views span{display:block;padding:9px 16px;border-radius:99px;font-weight:700;font-size:.98rem;line-height:1.3;color:#fff;background:rgba(9,13,48,.42);border:1px solid rgba(255,255,255,.4);transition:background .3s,color .3s}
-.views input:checked+span{background:#fff;color:#12163a;border-color:#fff}
-.views input:focus-visible+span{outline:3px solid #fff;outline-offset:3px}
-html:not(.js) .views{display:none}
-@media(max-width:420px){.views{gap:6px;flex-wrap:nowrap}.views span{padding:8px 11px;font-size:.84rem;white-space:nowrap}}
+.deal{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;color:#fff;font-weight:700;font-size:clamp(1rem,1.25vw,1.12rem);line-height:1.3;text-shadow:0 1px 3px rgba(12,12,48,.5),0 0 18px rgba(12,12,48,.6)}
+.deal li:first-child{background:var(--wattle);color:#1a1440;font-size:1.22em;padding:9px 18px;border-radius:8px;text-shadow:none}
+.deal li+li{display:flex;align-items:center;gap:9px}
+.deal svg{width:22px;height:22px;flex:none;color:var(--wattle);filter:drop-shadow(0 1px 3px rgba(12,12,48,.5))}
+.ends{margin-top:12px}
+@media(max-width:760px){.intro-row{flex-direction:column;align-items:flex-start}.deal{flex-direction:column;align-items:flex-start;gap:9px;margin-top:14px}}
 #play,#more,#cap{display:none}
 
 /* browser window */
@@ -275,7 +273,7 @@ html:not(.js) .views{display:none}
 .finale .xhn-note-slot{text-align:center}
 
 /* live, pinned version */
-.ny-live #scene{height:700vh;background:#0a1030;overflow:visible}
+.ny-live #scene{height:580vh;background:#0a1030;overflow:visible}
 .ny-live main{overflow:visible}
 .ny-live #stage{--top:calc(68px + var(--site-notice-h,0px));position:sticky;top:var(--top);height:calc(100vh - var(--top));height:calc(100svh - var(--top))}
 .ny-live .intro{position:absolute;left:0;right:0;top:0;will-change:transform,opacity}
@@ -288,7 +286,8 @@ html:not(.js) .views{display:none}
 @keyframes drop{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
 /* keep clear of the chat bubble */
 @media(max-width:760px){.ny-live #play{bottom:100px}}
-@media(max-width:760px) and (max-height:640px){.ny-live .views{display:none}.ny-live #play{left:12px;transform:none;bottom:16px;max-width:calc(100% - 104px);font-size:.95rem;padding:9px 18px 9px 9px;gap:10px}}
+@media(max-width:760px) and (max-height:600px){.ny-live .ends,.ny-live .deal li+li{display:none}}
+@media(max-width:760px) and (max-height:740px){.ny-live .intro{padding-top:22px}.ny-live #play{left:12px;transform:none;bottom:16px;max-width:calc(100% - 104px);font-size:.95rem;padding:9px 18px 9px 9px;gap:10px}}
 .ny-live #cap{display:block;position:absolute;z-index:4;left:0;right:0;top:0;height:76px;pointer-events:none}
 #cap span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 14px;font:800 clamp(1.4rem,2.9vw,2.3rem)/1.05 'Bricolage Grotesque','Bricolage Grotesque Fallback',sans-serif;letter-spacing:-.025em;color:#fff;opacity:0}
 .ny-live #more{display:flex;position:absolute;z-index:4;left:0;right:0;bottom:0;height:54px;align-items:center;justify-content:center;gap:10px;font-weight:700;color:#fff;pointer-events:none;opacity:0}
@@ -308,7 +307,7 @@ html:not(.js) .views{display:none}
 .n-btn-w,.n-cards-w{min-width:0}
 .n-btn{display:block}
 
-@media(max-height:520px){.ny-live .intro{padding-top:18px}.ny-live .intro .btn,.ny-live .views{display:none}.ny-live #play{bottom:16px}.ny-live .finale{top:5%}.ny-live .finale h2{font-size:2.3rem}.ny-live .finale p{font-size:1rem;margin-bottom:12px}.ny-live .finale .btn{padding:12px 22px;font-size:.95rem}.ny-live .finale .xhn-note{display:none}}
+@media(max-height:520px){.ny-live .intro{padding-top:18px}.ny-live .intro .btn,.ny-live .ends,.ny-live .deal li+li{display:none}.ny-live .deal{margin-top:8px}.ny-live #play{bottom:16px}.ny-live .finale{top:5%}.ny-live .finale h2{font-size:2.3rem}.ny-live .finale p{font-size:1rem;margin-bottom:12px}.ny-live .finale .btn{padding:12px 22px;font-size:.95rem}.ny-live .finale .xhn-note{display:none}}
 html:not(.js) #try,html:not(.js) .finale .btn-g{display:none}
 
 /* the old site: deliberately awful */
@@ -455,14 +454,13 @@ html:not(.js) #try,html:not(.js) .finale .btn-g{display:none}
     <div class="intro" id="intro">
       <h1>New Year. New site.</h1>
       <div class="intro-row">
-        <p>Start 2027 with a website that helps you get found, get booked and get chosen. Websites from $50.</p>
+        <div>
+          <p>Start 2027 with a website that helps you get found, get booked and get chosen.</p>
+          <ul class="deal"><li>Websites from $50</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.500l5.500 5.500L20 6.500"/></svg>Free Google Business Profile tune-up</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.500l5.500 5.500L20 6.500"/></svg>Early access to Time Back</li></ul>
+          <p class="ends">Both bonuses end 18 February.</p>
+        </div>
         <a class="btn btn-p btn-s" href="/book">Book your free call</a>
       </div>
-      <fieldset class="views" id="views"><legend class="sr">Choose a view</legend>
-        <label><input type="radio" name="view" value="mountains" checked><span>Blue Mountains</span></label>
-        <label><input type="radio" name="view" value="west"><span>Western Sydney</span></label>
-        <label><input type="radio" name="view" value="sydney"><span>Sydney</span></label>
-      </fieldset>
     </div>
     <p class="sr">Animation: a dated website for a made-up electrician, Wattlebright, falls apart and is rebuilt as a modern one as the sun rises.</p>
     <button id="play" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17M5 13l7 7 7-7"/></svg><span>Scroll down to see an old website become a new one</span></button>

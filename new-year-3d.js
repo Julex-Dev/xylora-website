@@ -29,7 +29,15 @@
   }
   var PX = [[-300, 0], [100, 0], [420, 34], [700, -62], [960, 58], [1240, 0], [1560, -34], [1840, 26], [2080, 0], [2330, -20], [2700, 14], [3000, 0], [5000, 0]];
   var PY = [[-300, 128], [60, 122], [430, 104], [760, 84], [1000, 98], [1210, 128], [1480, 96], [1800, 74], [2060, 80], [2300, 88], [2640, 62], [3020, 46], [3330, 34], [3500, 21], [3680, 34], [4000, 60]];
-  var pathX = function (d) { return curve(PX, d); }, pathY = function (d) { return curve(PY, d); };
+  var TIP = [[0, -.065], [500, -.05], [1150, -.01], [1500, .02], [2000, -.02], [2700, -.045], [3050, -.115], [3500, -.05], [4000, -.02]];
+  // The camera follows heavily blurred versions of those curves, so there is never a kink
+  // in position, heading or bank for the eye to catch.
+  function soft(pts, sigma) {
+    var n = 700, st = 8, d0 = -400, raw = new Float64Array(n), i, k; for (i = 0; i < n; i++) raw[i] = curve(pts, d0 + i * st);
+    for (var pass = 0; pass < 3; pass++) { var w = Math.max(1, Math.round(sigma / st)), out = new Float64Array(n); for (i = 0; i < n; i++) { var a = 0, c = 0; for (k = -w; k <= w; k++) { a += raw[clamp(i + k, 0, n - 1)]; c++; } out[i] = a / c; } raw = out; }
+    return function (d) { var u = clamp((d - d0) / st, 1, n - 3), j = Math.floor(u), t = u - j, A = raw[j - 1], B = raw[j], C = raw[j + 1], D = raw[j + 2]; return ((1 - t) * (1 - t) * (1 - t) * A + (3 * t * t * t - 6 * t * t + 4) * B + (-3 * t * t * t + 3 * t * t + 3 * t + 1) * C + t * t * t * D) / 6; };
+  }
+  var pathX = soft(PX, 125), pathY = soft(PY, 120), tipAt = soft(TIP, 150);
   var BR = 3500, HALF = 180; // bridge position and half span
   function water(d) { return curve([[2230, -30], [2420, 14], [2750, 52], [3050, 118], [3300, 168], [3560, 176], [3700, 250], [4000, 420], [4400, 620], [5000, 900]], d); }
   function land(x, d) {
@@ -164,7 +172,7 @@
       '#version 300 es\n' + COMMON + 'in vec2 q;in vec3 vW;in float vA;out vec4 o;void main(){float d=dot(q,q);float a=pow(max(1.-d,0.),2.)*(.55+.6*vn(q*2.4+vW.xz*.01+time*.03));vec3 e=normalize(vW-cam);vec3 c=mix(cFar*1.25+.05,sky(normalize(vec3(e.x,.03,e.z))),.62);o=vec4(c,a*vA);}'],
     bird: [VS('float f=sin(time*9.+i.w*6.);vec3 q=p;q.y+=abs(p.x)*f*.55;vec3 w=i.xyz+q*1.9;vW=w;gl_Position=VP*vec4(w,1.);', 'in vec3 p;in vec4 i;'),
       FS('vec3 c=mix(vec3(.55,.58,.75),vec3(1.,.93,.84),.35+.65*day);o=vec4(air(c,vW),1.);')],
-    veil: ['#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}', '#version 300 es\nprecision highp float;uniform float v;out vec4 o;void main(){o=vec4(1.,.93,.78,v);}']
+    veil: ['#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}', '#version 300 es\nprecision highp float;uniform vec4 v;out vec4 o;void main(){o=v;}']
   };
 
   /* ---------- engine ---------- */
@@ -320,19 +328,20 @@
     function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
 
     /* f: { s: 0..1 along the flight, t: midnight..sunrise, time: seconds, mx, my: pointer -.5...5,
-            pal: six sky colours 0..255, w, h: pixels, veil: 0..1 } */
+            pal: six sky colours 0..255, w, h: pixels, veil: 0..1 sunlight, dark: 0..1 night } */
     function render(f) {
       if (gl.isContextLost()) return false;
       if (canvas.width !== f.w || canvas.height !== f.h) { canvas.width = f.w; canvas.height = f.h; }
       gl.viewport(0, 0, f.w, f.h);
       var asp = f.w / f.h, tall = clamp((1.15 - asp) / .6, 0, 1), d = lerp(S0, S1, f.s), tm = f.time;
       var fov = lerp(54, 66, tall) * Math.PI / 180, ty = Math.tan(fov / 2), tx = ty * asp;
-      var bob = Math.sin(tm * .7) * 1.1, pos = [pathX(d) + Math.sin(tm * .43) * 1.6, pathY(d) + bob, -d];
-      var ah = 85, X2 = pathX(d + ah), turn = (pathX(d + 60) - 2 * pathX(d) + pathX(d - 60)) / 3600;
+      var bob = Math.sin(tm * .42) * 1.3, pos = [pathX(d) + Math.sin(tm * .27) * 1.8, pathY(d) + bob, -d];
+      // look well ahead, averaged over a stretch of the route, so the nose swings slowly
+      var ah = 170, X2 = (pathX(d + 110) + pathX(d + 170) + pathX(d + 230)) / 3, turn = (pathX(d + 150) - 2 * pathX(d) + pathX(d - 150)) / 22500;
       // how far the nose tips down, by place; phones get more sky for the headline
-      var tip = curve([[0, -.065], [500, -.05], [1150, -.01], [1500, .02], [2000, -.02], [2700, -.045], [3050, -.115], [3500, -.05], [4000, -.02]], d) - tall * .085;
-      var F = norm([X2 - pathX(d) + f.mx * 16, -tip * ah - f.my * 9, -ah]);
-      var roll = clamp(turn * 150, -.09, .09) + f.mx * -.03 + Math.sin(tm * .5) * .006;
+      var tip = tipAt(d) - tall * .085;
+      var F = norm([X2 - pathX(d) + f.mx * 20, -tip * ah - f.my * 10, -ah]);
+      var roll = turn * 34 + f.mx * -.02 + Math.sin(tm * .31) * .005;
       var R = norm(cross(F, [Math.sin(roll), Math.cos(roll), 0])), U = cross(R, F);
       var n = 1.2, fr = 6500, a = (fr + n) / (n - fr), b = 2 * fr * n / (n - fr);
       var dot = function (v) { return v[0] * pos[0] + v[1] * pos[1] + v[2] * pos[2]; };
@@ -364,7 +373,8 @@
       gl.depthMask(false); gl.enable(gl.BLEND);
       if (d < 1700) { gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); use(M.mist); go(M.mist); }
       gl.blendFunc(gl.ONE, gl.ONE); use(M.lamp); go(M.lamp, gl.POINTS);
-      if (f.veil > 0) { gl.disable(gl.DEPTH_TEST); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); u = use(M.veil); gl.uniform1f(u.v, f.veil); go(M.veil); }
+      var vl = f.dark > 0 ? [.03, .04, .13, f.dark] : [1, .93, .78, f.veil];
+      if (vl[3] > 0) { gl.disable(gl.DEPTH_TEST); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); u = use(M.veil); gl.uniform4fv(u.v, vl); go(M.veil); }
       gl.depthMask(true); gl.bindVertexArray(null);
       return true;
     }
