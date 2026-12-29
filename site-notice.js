@@ -36,6 +36,14 @@
     'For anything you’d like to know, email ' +
     '<a class="xsn-link" href="mailto:hello@xyloradigital.com">hello@xyloradigital.com</a>.';
 
+  // A page can opt out of the banner with <html data-no-site-notice> (used by
+  // /new-year, which also hides the reserved slot in its own CSS).
+  if (document.documentElement.hasAttribute('data-no-site-notice')) {
+    var unused = document.getElementById('site-notice-slot');
+    if (unused) unused.remove();
+    return;
+  }
+
   if (!NOTICE_ENABLED || !document.body || document.getElementById('siteNotice')) return;
 
   var root = document.documentElement;

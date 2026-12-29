@@ -199,13 +199,14 @@
   var scene = $('scene'), stage = $('stage'), win = $('win'), view = $('view'), intro = $('intro'), fin = $('finale'), old = $('old'), hand = $('hand'), url = $('url');
   var bar = win.querySelector('.bar'), bp = win.querySelector('.bp'), nw = win.querySelector('.new');
   var nbs = [].slice.call(win.querySelectorAll('.nb')), words = [].slice.call(win.querySelectorAll('.n-head .w>span')), cards = [].slice.call(win.querySelectorAll('.n-card'));
-  var lock = url.innerHTML, bits = [], introH = 0, urlState = 1;
+  var lock = url.innerHTML, bits = [], urlState = 1, PRO = .13;
+  var play = $('play'), more = $('more'), caps = [].slice.call($('cap').children), CAP = [[-.05, .1], [.12, .29], [.31, .455], [.475, .63]], auto = 0;
 
   function size() {
     var b = stage.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, b.width < 800 ? 2 : 1.6);
     if (Math.abs(b.width - W) < 1 && Math.abs(b.height - H) < 1) return false;
     W = b.width; H = b.height; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    build(); introH = intro.offsetHeight; return true;
+    build(); return true;
   }
 
   function live() {
@@ -225,17 +226,23 @@
       var b = scene.getBoundingClientRect(), t = parseFloat(getComputedStyle(stage).top) || 0;
       return clamp((t - b.top) / (b.height - H));
     }
-    function paint(p) {
-      // window: peeking under the headline, then centred, then the whole screen
-      var a = io3(seg(p, 0, .11)), z = io3(seg(p, .64, .78)), m = W < 760;
+    function paint(raw) {
+      // opening shot (sunrise and headline) for the first PRO of the scroll, then the rebuild
+      var q = seg(raw, 0, PRO), p = clamp((raw - PRO) / (1 - PRO));
+      var gone = seg(q, .12, .5);
+      [intro, play].forEach(function (e) { e.style.opacity = 1 - gone; e.style.visibility = gone >= 1 ? 'hidden' : ''; });
+      intro.style.transform = 'translateY(' + -gone * 90 + 'px)';
+      caps.forEach(function (e, i) { var a = CAP[i][0], b = CAP[i][1]; e.style.opacity = (i ? seg(p, a, a + .02) : seg(q, .75, 1)) * (1 - seg(p, b, b + .02)); });
+      more.style.opacity = auto ? 0 : seg(q, .8, 1) * (1 - seg(p, .6, .64));
+      // window: rises from below, sits centred, then becomes the whole screen
+      var a = out3(seg(q, .35, 1)), z = io3(seg(p, .64, .78)), m = W < 760;
       var mx = m ? 12 : Math.max(24, (W - 1240) / 2);
-      var L = lerp(mx, 0, z), T = lerp(lerp(introH, H * .045, a), 0, z), h0 = Math.max(H * .72, Math.min(H * .9, 480));
-      var B = lerp(lerp(H - introH - h0, H * .055, a), 0, z), bh = lerp(44, 0, z);
+      var L = lerp(mx, 0, z), T = lerp(lerp(H + 30, 76, a), 0, z);
+      var B = lerp(lerp(54 - H, 54, a), 0, z), bh = lerp(44, 0, z);
       win.style.left = win.style.right = L + 'px'; win.style.top = T + 'px'; win.style.bottom = B + 'px';
-      win.style.setProperty('--dim', (lerp(.12, .74, a) * (1 - z)).toFixed(3));
+      win.style.setProperty('--dim', (.74 * a * (1 - z)).toFixed(3));
       win.style.borderRadius = lerp(14, 0, z) + 'px';
       bar.style.height = bh + 'px'; view.style.top = bh + 'px'; bar.style.opacity = 1 - z;
-      intro.style.opacity = 1 - seg(p, .02, .08); intro.style.transform = 'translateY(' + -a * 130 + 'px)'; intro.style.visibility = p > .085 ? 'hidden' : '';
       for (var i = 0; i < bits.length; i++) {
         var b = bits[i], k = seg(p, b.a, b.a + .13), e = b.e.style;
         if (k >= 1) { e.visibility = 'hidden'; continue; }
@@ -263,7 +270,8 @@
       var go = seg(p, .855, .9); nw.style.opacity = 1 - go; nw.style.transform = 'translateY(' + -go * 60 + 'px)';
       var f = out3(seg(p, .89, .945)); fin.style.opacity = f; fin.style.visibility = f > .01 ? 'visible' : 'hidden'; fin.style.transform = 'translateY(' + (1 - f) * 50 + 'px)';
     }
-    function tOf(p) { return lerp(0, .4, seg(p, .3, .62)) + .6 * io3(seg(p, .62, .9)); }
+    // sunrise at the top, back to midnight for the old site, then sunrise again
+    function tOf(raw) { var p = clamp((raw - PRO) / (1 - PRO)); if (raw < PRO) return 1 - io3(seg(raw, .012, PRO * .92)); return lerp(0, .4, seg(p, .3, .62)) + .6 * io3(seg(p, .62, .9)); }
     function frame(now) {
       if (!seen) return;
       requestAnimationFrame(frame);
@@ -275,12 +283,23 @@
       if (dirty || was !== cur) { paint(cur); dirty = false; }
       draw(tOf(cur), now);
     }
-    new ResizeObserver(function () { size(); introH = intro.offsetHeight; dirty = true; }).observe(stage);
-    new ResizeObserver(function () { introH = intro.offsetHeight; dirty = true; }).observe(intro);
+    new ResizeObserver(function () { size(); dirty = true; }).observe(stage);
     new IntersectionObserver(function (es) { var v = es[0].isIntersecting; if (v && !seen) { seen = true; requestAnimationFrame(frame); } seen = v; }).observe(stage);
     if (matchMedia('(hover:hover)').matches) stage.addEventListener('pointermove', function (e) { var b = stage.getBoundingClientRect(); mouse.on = true; mouse.x = (e.clientX - b.left) / W; mouse.y = (e.clientY - b.top) / H; });
     // keyboard users tabbing to the finale button get taken to it
     fin.addEventListener('focusin', function () { if (cur < .9) scrollTo(0, scene.offsetTop + scene.offsetHeight); });
+    // tapping the button plays the whole scene; any scroll, tap or key hands control back
+    play.addEventListener('click', function () {
+      var y0 = scrollY, y1 = scene.getBoundingClientRect().top + scrollY + scene.offsetHeight - H - (parseFloat(getComputedStyle(stage).top) || 0), t0 = performance.now(), id = ++auto;
+      var stop = function () { auto = 0; dirty = true; ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (n) { removeEventListener(n, stop); }); };
+      ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (n) { addEventListener(n, stop, { passive: true }); });
+      (function step(now) {
+        if (auto !== id) return;
+        var k = clamp((now - t0) / 13000);
+        scrollTo({ top: lerp(y0, y1, k), behavior: 'instant' });
+        if (k < 1) requestAnimationFrame(step); else stop();
+      })(t0);
+    });
     size(); requestAnimationFrame(frame);
   }
   if (calm || !('ResizeObserver' in window)) {
