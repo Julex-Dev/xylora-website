@@ -268,11 +268,13 @@ main{isolation:isolate}main:focus{outline:none}
 .new{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;padding:clamp(16px,3.2cqw,44px) clamp(16px,4cqw,60px);max-width:1500px;margin:0 auto}
 .nb{position:relative}
 .n-nav{display:flex;align-items:center;justify-content:space-between;gap:20px;font-weight:500}
-.n-logo{display:flex;align-items:center;gap:10px;font:400 clamp(1rem,1.7cqw,1.5rem)/1 'Dela Gothic One','Bricolage Grotesque',sans-serif}
+/* Same width as Dela Gothic One, so nothing moves when the real font arrives */
+@font-face{font-family:'Dela Fallback';src:local('Arial Bold'),local('Arial-BoldMT'),local('Liberation Sans Bold');size-adjust:121.8%;ascent-override:95.2%;descent-override:23.8%;line-gap-override:0%}
+.n-logo{display:flex;align-items:center;gap:10px;font:400 clamp(1rem,1.7cqw,1.5rem)/1 'Dela Gothic One','Dela Fallback','Bricolage Grotesque',sans-serif}
 .n-logo svg{width:1.7em;height:1.7em}
 .n-links{display:flex;gap:28px}
 .n-call{border:2px solid #fff;border-radius:8px;padding:8px 16px;font-weight:700}
-.n-head{align-self:center;max-width:min(100%,15em);font:400 clamp(1.9rem,min(5.9cqw,11.5cqh),6rem)/1.02 'Dela Gothic One','Bricolage Grotesque',sans-serif;letter-spacing:-.02em;margin-bottom:6cqh}
+.n-head{align-self:center;max-width:min(100%,15em);font:400 clamp(1.9rem,min(5.9cqw,11.5cqh),6rem)/1.02 'Dela Gothic One','Dela Fallback','Bricolage Grotesque',sans-serif;letter-spacing:-.02em;margin-bottom:6cqh}
 .n-head .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.12em;margin-bottom:-.12em}
 .n-head .w>span{display:inline-block}
 .n-foot{display:grid;grid-template-columns:auto 1fr;gap:clamp(14px,3cqw,48px);align-items:end}
