@@ -145,9 +145,9 @@
         'float g=pow(max(dot(f,normalize(vec3(sun.x,max(sun.y,.03),sun.z))),0.),170.);c+=vec3(1.,.78,.48)*g*day*1.5;' +
         'c+=vec3(1.,.70,.36)*(1.-day)*smoothstep(.02,.2,T)*pow(b,6.)*smoothstep(90.,330.,abs(vW.x))*.5;' +
         'o=vec4(air(c,vW+vec3(0,14.,0)),1.);')],
-    tree: [VS('float s=i.w;float sd=fract(i.x*.137+i.z*.071);vec3 q=p;q.xz*=.9+.35*sd;vec3 w=i.xyz+vec3(q.x*s,(q.y+.72)*s*(.8+.5*sd),q.z*s);w.x+=sin(time*.9+i.x)*.02*s*(q.y+1.);vW=w;vS=sd;vY=q.y;gl_Position=VP*vec4(w,1.);', 'in vec3 p;in vec4 i;flat out float vS;out float vY;'),
+    tree: [VS('float s=i.w*(1.-smoothstep(lod*.72,lod*.98,length(i.xyz-cam)));float sd=fract(i.x*.137+i.z*.071);vec3 q=p;q.xz*=.9+.35*sd;vec3 w=i.xyz+vec3(q.x*s,(q.y+.72)*s*(.8+.5*sd),q.z*s);w.x+=sin(time*.9+i.x)*.02*s*(q.y+1.);vW=w;vS=sd;vY=q.y;gl_Position=VP*vec4(w,1.);', 'uniform float lod;in vec3 p;in vec4 i;flat out float vS;out float vY;'),
       FS('vec3 n=normalize(cross(dFdx(vW),dFdy(vW)));vec3 a=mix(vec3(.09,.23,.21),vec3(.24,.42,.26),vS);a=mix(a,vec3(.90,.66,.13),step(.972,vS)*.85);a*=.72+.4*(vY*.5+.5);o=vec4(air(lit(a,n,vW),vW),1.);', 'flat in float vS;in float vY;')],
-    house: [VS('float c=cos(i.w),s=sin(i.w);vec3 q=p.xyz;float sd=fract(i.x*.731+i.z*.417);q.x*=.85+.4*sd;q.xz=mat2(c,s,-s,c)*q.xz;vec3 w=q+i.xyz;vW=w;vL=p;vK=k;vS=sd;gl_Position=VP*vec4(w,1.);', 'in vec3 p;in float k;in vec4 i;out vec3 vL;out float vK;flat out float vS;'),
+    house: [VS('float c=cos(i.w),s=sin(i.w);vec3 q=p.xyz*(1.-smoothstep(1080.,1330.,length(i.xyz-cam)));float sd=fract(i.x*.731+i.z*.417);q.x*=.85+.4*sd;q.xz=mat2(c,s,-s,c)*q.xz;vec3 w=q+i.xyz;vW=w;vL=p;vK=k;vS=sd;gl_Position=VP*vec4(w,1.);', 'in vec3 p;in float k;in vec4 i;out vec3 vL;out float vK;flat out float vS;'),
       FS('vec3 n=normalize(cross(dFdx(vW),dFdy(vW)));float h=fract(vS*17.3);' +
         'vec3 roof=h<.34?vec3(.62,.30,.22):h<.6?vec3(.36,.37,.44):h<.82?vec3(.50,.40,.36):vec3(.68,.66,.66);vec3 wall=mix(vec3(.72,.58,.48),vec3(.86,.83,.80),fract(vS*7.7));vec3 a=vK>.5?roof:wall;' +
         'if(vK>.5&&fract(vS*31.)<.42&&abs(vL.x)<2.6&&abs(vL.z)>1.1&&abs(vL.z)<3.4&&vL.z>0.)a=vec3(.09,.14,.32);' +
@@ -190,28 +190,31 @@
     if (bad) return null;
     // attrs: name -> [array, size, perInstance]
     function vao(prog, attrs, index, count, inst) {
-      var v = gl.createVertexArray(); gl.bindVertexArray(v);
+      var v = gl.createVertexArray(), per = []; gl.bindVertexArray(v);
       Object.keys(attrs).forEach(function (n) {
         var a = attrs[n], l = gl.getAttribLocation(P[prog].p, n); if (l < 0) return;
         gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, a[0] instanceof Float32Array ? a[0] : new Float32Array(a[0]), gl.STATIC_DRAW);
-        gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, a[1], gl.FLOAT, false, 0, 0); if (a[2]) gl.vertexAttribDivisor(l, 1);
+        gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, a[1], gl.FLOAT, false, 0, 0); if (a[2]) { gl.vertexAttribDivisor(l, 1); per.push([gl.getParameter(gl.ARRAY_BUFFER_BINDING), l, a[1]]); }
       });
       if (index) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, index, gl.STATIC_DRAW); }
       gl.bindVertexArray(null);
-      return { prog: prog, v: v, n: index ? index.length : count, ix: !!index, inst: inst || 0 };
+      return { prog: prog, v: v, n: index ? index.length : count, ix: !!index, inst: inst || 0, per: per };
     }
     var r = rng(77), M = {}, i, j, x, d;
+    // sort [x, y, z, w] instances by distance flown, so each frame can draw just the stretch in view
+    function along(I) { var n = I.length / 4, o = [], out = new Float32Array(I.length), ds = new Float32Array(n), q; for (q = 0; q < n; q++) o.push(q); o.sort(function (a, b) { return I[b * 4 + 2] - I[a * 4 + 2]; }); o.forEach(function (k, q) { for (var c = 0; c < 4; c++) out[q * 4 + c] = I[k * 4 + c]; ds[q] = -I[k * 4 + 2]; }); return { I: out, ds: ds }; }
+    function first(ds, v) { var a = 0, b = ds.length; while (a < b) { var m = a + b >> 1; ds[m] < v ? a = m + 1 : b = m; } return a; }
 
     // terrain strip: fine rows in the mountains, coarser on the plain
     (function () {
-      var rows = [], cols = [], step = small ? 13 : 9;
+      var rows = [], cols = [], step = small ? 15 : 10;
       for (d = -160; d < 1390; d += step) rows.push(d);
-      for (; d < 5000; d += small ? 26 : 18) rows.push(d);
-      var half = small ? 62 : 92; for (i = -half; i <= half; i++) { var u = i / half; cols.push((u * .42 + u * u * u * .58) * 1050); }
+      for (; d < 5000; d += small ? 30 : 20) rows.push(d);
+      var half = small ? 50 : 84; for (i = -half; i <= half; i++) { var u = i / half; cols.push((u * .42 + u * u * u * .58) * 1050); }
       var C = cols.length, v = new Float32Array(rows.length * C * 3), ix = new Uint32Array((rows.length - 1) * (C - 1) * 6), k = 0;
       rows.forEach(function (dd, a) { for (var b = 0; b < C; b++) { var xx = cols[b] + (dd < 1300 ? pathX(dd) * .8 : 0); v[k++] = xx; v[k++] = land(xx, dd); v[k++] = -dd; } });
       k = 0; for (var a = 0; a < rows.length - 1; a++) for (var b = 0; b < C - 1; b++) { var q = a * C + b; ix[k++] = q; ix[k++] = q + 1; ix[k++] = q + C; ix[k++] = q + 1; ix[k++] = q + C + 1; ix[k++] = q + C; }
-      M.land = vao('land', { p: [v, 3] }, ix);
+      M.land = vao('land', { p: [v, 3] }, ix); M.land.rows = Float32Array.from(rows); M.land.per6 = (C - 1) * 6;
     })();
     M.water = vao('water', { p: [[-4000, 0, -1330, 4000, 0, -1330, 4000, 0, -9000, -4000, 0, -1330, 4000, 0, -9000, -4000, 0, -9000], 3] }, null, 6);
     M.sky = vao('sky', { a: [[-1, -1, 3, -1, -1, 3], 2] }, null, 3); M.veil = vao('veil', { a: [[-1, -1, 3, -1, -1, 3], 2] }, null, 3);
@@ -221,10 +224,10 @@
       var t = (1 + Math.sqrt(5)) / 2, V = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]], F = [0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8, 3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1], p = [], T = [];
       F.forEach(function (f, q) { var l = 1.9 * (.85 + .3 * tab[f * 91]); p.push(V[f][0] / l, V[f][1] / l, V[f][2] / l); });
       var add = function (x, d, s) { var y = land(x, d); if (y > 1.4) T.push(x, y, -d, s); };
-      for (i = 0; i < (small ? 3600 : 8200); i++) { d = -100 + r() * 1420; x = pathX(d) * .8 + (r() - .5) * (r() < .7 ? 330 : 700); var y = land(x, d); if (Math.abs(land(x + 5, d) - y) + Math.abs(land(x, d + 5) - y) < 9) add(x, d, 2.6 + r() * 3.6); }
-      for (i = 0; i < (small ? 1100 : 2600); i++) { d = 1400 + r() * 1650; x = (r() - .5) * (small ? 620 : 960); if (Math.abs(x - 94) > 16) add(x, d, 2.4 + r() * 2.8); }
+      for (i = 0; i < (small ? 2300 : 6400); i++) { d = -100 + r() * 1420; x = pathX(d) * .8 + (r() - .5) * (r() < .7 ? 330 : 700); var y = land(x, d); if (Math.abs(land(x + 5, d) - y) + Math.abs(land(x, d + 5) - y) < 9) add(x, d, 2.6 + r() * 3.6); }
+      for (i = 0; i < (small ? 750 : 2000); i++) { d = 1400 + r() * 1650; x = (r() - .5) * (small ? 620 : 960); if (Math.abs(x - 94) > 16) add(x, d, 2.4 + r() * 2.8); }
       for (i = 0; i < 520; i++) { d = 2700 + r() * 1700; x = (r() < .62 ? -1 : 1) * (water(d) + 8 + Math.pow(r(), 1.6) * 260); if (x < 0 || d < 3200 || d > 3980) add(x, d, 3 + r() * 4); }
-      M.tree = vao('tree', { p: [p, 3], i: [T, 4, 1] }, null, 60, T.length / 4);
+      var A = along(T); M.tree = vao('tree', { p: [p, 3], i: [A.I, 4, 1] }, null, 60, T.length / 4); M.tree.ds = A.ds;
     })();
 
     // houses along the streets
@@ -233,7 +236,7 @@
       Q([-X, -3, Z], [X, -3, Z], [X, H, Z], [-X, H, Z], 0); Q([X, -3, -Z], [-X, -3, -Z], [-X, H, -Z], [X, H, -Z], 0); Q([X, -3, Z], [X, -3, -Z], [X, H, -Z], [X, H, Z], 0); Q([-X, -3, -Z], [-X, -3, Z], [-X, H, Z], [-X, H, -Z], 0);
       var a = [-X - e, H, Z + e], b = [X + e, H, Z + e], c = [X + e, H, -Z - e], f = [-X - e, H, -Z - e], u = [-1.9, H + 2.9, 0], w = [1.9, H + 2.9, 0];
       Q(a, b, w, u, 1); Q(c, f, u, w, 1); Q(b, c, w, w, 1); Q(f, a, u, u, 1);
-      var I = [], lim = small ? 7 : 11;
+      var I = [], lim = small ? 5 : 10;
       for (var s = -lim; s <= lim; s++) for (var side = -1; side <= 1; side += 2) for (d = 1540; d < 3040; d += 13.4) {
         if (Math.abs(((d + 42) % 84) - 42) < 9 || r() < .1) continue;
         x = s * 62 + side * (14 + r() * 1.6); var y = land(x, d);
@@ -241,7 +244,7 @@
         if (vnG(x * .0085 + 7, -d * .0085 + 7) > .65) continue;
         I.push(x, y, -d + (r() - .5) * 2, Math.PI / 2 * side + (r() < .4 ? Math.PI / 2 : 0));
       }
-      M.house = vao('house', { p: [g, 3], k: [k, 1], i: [I, 4, 1] }, null, k.length, I.length / 4);
+      var A = along(I); M.house = vao('house', { p: [g, 3], k: [k, 1], i: [A.I, 4, 1] }, null, k.length, I.length / 4); M.house.ds = A.ds;
     })();
     // same noise as the shader's vn(), so houses keep out of the parks it paints
     function vnG(px, py) { var fr = function (v) { return v - Math.floor(v); }, h = function (a, b) { a = fr(a * 123.34); b = fr(b * 456.21); var q = a * (a + 45.32) + b * (b + 45.32); return fr((a + q) * (b + q)); }; var i = Math.floor(px), j = Math.floor(py), f = px - i, g = py - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); return lerp(lerp(h(i, j), h(i + 1, j), f), lerp(h(i, j + 1), h(i + 1, j + 1), f), g); }
@@ -313,7 +316,7 @@
     // valley mist, far to near so it blends in order
     (function () {
       var I = [], J = [], L = [];
-      for (i = 0; i < (small ? 34 : 60); i++) { d = 120 + r() * 1230; L.push([d, pathX(d) * .8 + (r() - .5) * 340, 16 + r() * 34, 75 + r() * 105, .22 + r() * .12, .20 + r() * .2]); }
+      for (i = 0; i < (small ? 18 : 40); i++) { d = 120 + r() * 1230; L.push([d, pathX(d) * .8 + (r() - .5) * 340, 16 + r() * 34, 75 + r() * 105, .22 + r() * .12, .20 + r() * .2]); }
       for (i = 0; i < 16; i++) { d = 1330 + r() * 240; L.push([d, (r() - .5) * 700, 8 + r() * 12, 110 + r() * 110, .12, .26]); }
       L.sort(function (a, b) { return b[0] - a[0]; }).forEach(function (q) { I.push(q[1], q[2], -q[0], q[3]); J.push(q[4], q[5]); });
       M.mist = vao('mist', { p: [[-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1], 2], i: [I, 4, 1], j: [J, 2, 1] }, null, 6, J.length / 2);
@@ -323,12 +326,13 @@
     M.bird = vao('bird', { p: [[0, 0, -.9, 0, 0, .7, 1.7, 0, .15, 0, 0, -.9, -1.7, 0, .15, 0, 0, .7], 3], i: [birdA, 4, 1] }, null, 6, birdN);
     var birdB = gl.createBuffer(); gl.bindVertexArray(M.bird.v); gl.bindBuffer(gl.ARRAY_BUFFER, birdB); gl.bufferData(gl.ARRAY_BUFFER, birdA, gl.DYNAMIC_DRAW); gl.vertexAttribPointer(gl.getAttribLocation(P.bird.p, 'i'), 4, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
 
+    var TREES = small ? 850 : 1100;
     var S0 = 70, S1 = 3790; // distance at the start and end of the flight
     function norm(v) { var l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; }
     function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
 
     /* f: { s: 0..1 along the flight, t: midnight..sunrise, time: seconds, mx, my: pointer -.5...5,
-            pal: six sky colours 0..255, w, h: pixels, veil: 0..1 sunlight, dark: 0..1 night } */
+            pal: six sky colours 0..255, w, h: pixels, veil: 0..1 dusk, dark: 0..1 night } */
     function render(f) {
       if (gl.isContextLost()) return false;
       if (canvas.width !== f.w || canvas.height !== f.h) { canvas.width = f.w; canvas.height = f.h; }
@@ -354,14 +358,17 @@
         if (u.cam) gl.uniform3fv(u.cam, pos); if (u.sun) gl.uniform3fv(u.sun, sun);
         for (var q in U1) if (u[q]) gl.uniform3f(u[q], f.pal[U1[q]][0] / 255, f.pal[U1[q]][1] / 255, f.pal[U1[q]][2] / 255);
         if (u.T) gl.uniform1f(u.T, f.t); if (u.day) gl.uniform1f(u.day, day); if (u.time) gl.uniform1f(u.time, tm % 5000);
-        if (u.R) gl.uniform3fv(u.R, R); if (u.U) gl.uniform3fv(u.U, U); if (u.F) gl.uniform3fv(u.F, F); if (u.tn) gl.uniform2f(u.tn, tx, ty); if (u.px) gl.uniform1f(u.px, f.h / ty);
+        if (u.lod) gl.uniform1f(u.lod, TREES); if (u.R) gl.uniform3fv(u.R, R); if (u.U) gl.uniform3fv(u.U, U); if (u.F) gl.uniform3fv(u.F, F); if (u.tn) gl.uniform2f(u.tn, tx, ty); if (u.px) gl.uniform1f(u.px, f.h / ty);
         return u;
       }
       function go(m, mode) { gl.bindVertexArray(m.v); if (m.ix) gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0); else if (m.inst) gl.drawArraysInstanced(gl.TRIANGLES, 0, m.n, m.inst); else gl.drawArrays(mode == null ? gl.TRIANGLES : mode, 0, m.n); }
       gl.disable(gl.BLEND); gl.depthMask(true); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.clear(gl.DEPTH_BUFFER_BIT);
-      use(M.land); go(M.land);
-      use(M.tree); go(M.tree);
-      if (d > 700) { use(M.house); go(M.house); use(M.tower); go(M.tower); }
+      // only the stretch ahead: past these distances everything has faded into the haze anyway
+      var near = d - 40, sees = function (m, far) { var a = first(m.ds, near), n = first(m.ds, d + far) - a; if (n <= 0) return; use(m); gl.bindVertexArray(m.v); m.per.forEach(function (b) { gl.bindBuffer(gl.ARRAY_BUFFER, b[0]); gl.vertexAttribPointer(b[1], b[2], gl.FLOAT, false, 0, a * b[2] * 4); }); gl.drawArraysInstanced(gl.TRIANGLES, 0, m.n, n); };
+      if (d > 700) { sees(M.house, 1350); use(M.tower); go(M.tower); }
+      sees(M.tree, TREES);
+      use(M.land); gl.bindVertexArray(M.land.v); var r0 = Math.max(0, first(M.land.rows, near) - 1), r1 = Math.min(M.land.rows.length - 1, first(M.land.rows, d + 2700));
+      if (r1 > r0) gl.drawElements(gl.TRIANGLES, (r1 - r0) * M.land.per6, gl.UNSIGNED_INT, r0 * M.land.per6 * 4);
       var u = use(M.solid); gl.uniform4f(u.mv, 0, 0, 0, 1); go(M.solid);
       if (d > 1900) { gl.uniform4f(u.mv, 62 + Math.sin(tm * .05) * 30, Math.sin(tm) * .25, -3330 + ((tm * 3.2) % 260) - 130, .94); go(M.ferry); }
       if (d > 500) { use(M.water); go(M.water); }
@@ -373,7 +380,7 @@
       gl.depthMask(false); gl.enable(gl.BLEND);
       if (d < 1700) { gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); use(M.mist); go(M.mist); }
       gl.blendFunc(gl.ONE, gl.ONE); use(M.lamp); go(M.lamp, gl.POINTS);
-      var vl = f.dark > 0 ? [.03, .04, .13, f.dark] : [1, .93, .78, f.veil];
+      var vl = f.dark > 0 ? [.03, .04, .13, f.dark] : [.17, .13, .36, f.veil];
       if (vl[3] > 0) { gl.disable(gl.DEPTH_TEST); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); u = use(M.veil); gl.uniform4fv(u.v, vl); go(M.veil); }
       gl.depthMask(true); gl.bindVertexArray(null);
       return true;

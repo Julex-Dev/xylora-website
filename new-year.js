@@ -4,7 +4,9 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var root = document.documentElement;
-  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // the page's head script has already chosen: .ny-live is the pinned scene, without it the page is static
+  var calm = !root.classList.contains('ny-live'), paused = false;
+  try { paused = !calm && sessionStorage.getItem('ny-paused') === '1'; } catch (e) {}
   var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
   var seg = function (p, a, b) { return clamp((p - a) / (b - a)); };
   var lerp = function (a, b, t) { return a + (b - a) * t; };
@@ -39,7 +41,7 @@
   var rgb = function (c, a) { return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + (a == null ? 1 : a) + ')'; };
   var blend = function (a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; };
 
-  var city, plain, stars, ridges, houses, trees, sprigs, N = 6, mouse = { x: .5, y: .5, sx: 0, sy: 0, on: false };
+  var shots = {}, city, plain, stars, ridges, houses, trees, sprigs, N = 6, mouse = { x: .5, y: .5, sx: 0, sy: 0, on: false };
   function noise(r) {
     var v = []; for (var i = 0; i < 512; i++) v.push(r());
     return function (x) { var i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return lerp(v[i & 511], v[(i + 1) & 511], u); };
@@ -92,7 +94,7 @@
       if (side > .3 && side < .66 && W > 700) continue;
       trees.push(tree(r, side * W, H * 1.03, H * (.13 + r() * .13)));
     }
-    city = sydney(rng(88)); plain = west(rng(31));
+    city = plain = null; shots = {};
     sprigs = [sprig(r, -10, H * .985, -.62, H * .36), sprig(r, W + 10, H * .97, -Math.PI + .72, H * .4)];
     glow();
   }
@@ -133,17 +135,40 @@
     q.addColorStop(0, 'rgba(255,255,255,.5)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64);
   }
 
+  /* The 2D scene. Everything that only depends on the time of day is painted once into a cached
+     canvas; each frame then copies that picture and adds a few moving lights and mist. */
+  var STEPS = 40;
+  function still(n, t) {
+    var k = Math.round(t * STEPS), c = shots[n];
+    if (c && c.k === k) return c.cv;
+    if (!c) { c = shots[n] = { cv: document.createElement('canvas') }; c.cv.width = cv.width; c.cv.height = cv.height; c.cx = c.cv.getContext('2d'); }
+    var keep = cx, p0 = place, m0 = morph; cx = c.cx; place = n; morph = 1; c.k = k;
+    cx.setTransform(base[0], 0, 0, base[0], 0, 0); paintStill(k / STEPS); cx = keep; place = p0; morph = m0;
+    return c.cv;
+  }
   function draw(t, time) {
+    cx.setTransform(1, 0, 0, 1, 0, 0);
+    if (morph < 1) { cx.drawImage(still(from, t), 0, 0); cx.globalAlpha = io3(morph); }
+    cx.drawImage(still(place, t), 0, 0); cx.globalAlpha = 1;
+    cx.setTransform(base[0], 0, 0, base[0], 0, 0);
+    if (paused || calm || morph < 1) return;
+    if (place === 'west') return liveWest(t, time);
+    if (place === 'sydney') return liveSydney(t, time);
+    cx.globalAlpha = .1 + .2 * t;
+    for (var l = 0; l < 4; l++) { var mw = W * .85, mx = ((time * .006 * (1 + l * .3) + l * W * .47) % (W + mw)) - mw; cx.drawImage(mistC, mx, ridges[l].base - H * .055, mw, H * .1); }
+    cx.globalAlpha = 1;
+  }
+  function paintStill(t) {
     var g = cx.createLinearGradient(0, 0, 0, H * .8), i;
     g.addColorStop(0, rgb(mix(0, t))); g.addColorStop(.38, rgb(mix(1, t))); g.addColorStop(.7, rgb(mix(2, t))); g.addColorStop(.92, rgb(mix(3, t)));
     cx.fillStyle = g; cx.fillRect(0, 0, W, H);
     var night = 1 - seg(t, .2, .62);
     if (night > 0) for (i = 0; i < stars.length; i++) {
       var s = stars[i];
-      cx.fillStyle = 'rgba(255,255,255,' + night * (.5 + .4 * Math.sin(time * .0012 + s[3])) + ')';
-      cx.fillRect(s[0] - mouse.sx * 6, s[1], s[2], s[2]);
+      cx.fillStyle = 'rgba(255,255,255,' + night * (.5 + .4 * Math.sin(s[3])) + ')';
+      cx.fillRect(s[0], s[1], s[2], s[2]);
     }
-    var up = seg(t, .5, 1), sA = sun(from), sB = sun(place), sx = lerp(sA[0], sB[0], io3(morph)) * W, R = Math.min(W, H) * .085, sy = lerp(H * .74, H * lerp(sA[1], sB[1], io3(morph)), out3(up));
+    var up = seg(t, .5, 1), sA = sun(place), sx = sA[0] * W, R = Math.min(W, H) * .085, sy = lerp(H * .74, H * sA[1], out3(up));
     if (up > 0) {
       g = cx.createRadialGradient(sx, sy, 0, sx, sy, Math.max(W, H) * .55);
       g.addColorStop(0, 'rgba(255,226,150,' + .85 * up + ')'); g.addColorStop(.2, 'rgba(255,170,110,' + .42 * up + ')'); g.addColorStop(1, 'rgba(255,150,110,0)');
@@ -151,13 +176,12 @@
       cx.fillStyle = '#fff3c9'; cx.beginPath(); cx.arc(sx, sy, R, 0, 7); cx.fill();
     }
     var far = mix(4, t), near = mix(5, t), haze = mix(3, t);
-    // the old view sinks behind the foreground, then the new one rises
-    var show = morph < .42 ? from : place, drop = morph < .42 ? Math.pow(morph / .42, 2) : 1 - out3((morph - .42) / .58);
-    if (show === 'west') drawWest(t, time, up, far, near, haze, drop);
-    if (show === 'sydney') drawSydney(t, time, up, far, near, haze, drop, sx, sy);
+    var show = place;
+    if (show === 'west') drawWest(t, up, far, near, haze);
+    if (show === 'sydney') drawSydney(t, up, far, near, haze);
     for (var l = show === 'mountains' ? 0 : N - 1; l < N; l++) {
       var q = ridges[l], d = l / (N - 1), c = blend(far, near, Math.pow(d, .8));
-      cx.save(); cx.translate(-mouse.sx * (4 + l * 6), l < N - 1 ? sink(drop, l) : 0);
+      cx.save();
       g = cx.createLinearGradient(0, q.min, 0, q.min + H * .3);
       g.addColorStop(0, rgb(c)); g.addColorStop(1, rgb(blend(c, l === N - 1 ? [13, 15, 14] : haze, l === N - 1 ? 1 : .34 * (1 - d))));
       cx.fillStyle = g; cx.fill(q.p);
@@ -165,8 +189,7 @@
       for (i = 0; i < houses.length; i++) {
         var h = houses[i]; if (h.l !== l) continue;
         var lit = t > .02 + h.at * .42 ? 1 : 0;
-        if (mouse.on && Math.abs(h.x - mouse.x * W) < 90 && Math.abs(h.y - mouse.y * H) < 90) h.hit = 1;
-        h.on += ((lit || h.hit ? 1 : 0) - h.on) * .12;
+        h.on = lit;
         cx.fillStyle = rgb(blend(c, [0, 0, 10], .42));
         cx.beginPath(); cx.moveTo(h.x - h.s, h.y); cx.lineTo(h.x - h.s, h.y - h.s * .8); cx.lineTo(h.x, h.y - h.s * 1.5); cx.lineTo(h.x + h.s, h.y - h.s * .8); cx.lineTo(h.x + h.s, h.y); cx.fill();
         if (h.on > .02) {
@@ -177,16 +200,8 @@
         }
       }
       cx.restore();
-      if (l < 4) {
-        cx.globalAlpha = .1 + .2 * t;
-        for (i = 0; i < 3; i++) {
-          var mw = W * .85, mx = ((time * .006 * (1 + l * .3) + i * W * .6 + l * 170) % (W + mw)) - mw;
-          cx.drawImage(mistC, mx, q.base - H * .055 + sink(drop, l), mw, H * .1);
-        }
-        cx.globalAlpha = 1;
-      }
     }
-    cx.save(); cx.translate(-mouse.sx * 46, 0);
+    cx.save();
     cx.strokeStyle = cx.fillStyle = '#0b0f14'; cx.lineCap = 'round';
     trees.forEach(function (tr) {
       tr.limbs.forEach(function (b) { cx.lineWidth = b[4]; cx.beginPath(); cx.moveTo(b[0], b[1]); cx.lineTo(b[2], b[3]); cx.stroke(); });
@@ -195,7 +210,7 @@
     cx.restore();
     var bl = root.classList.contains('ny-live') ? seg(t, .62, 1) : 0;
     if (bl > 0) {
-      cx.save(); cx.translate(-mouse.sx * 70, (1 - out3(seg(t, .55, .85))) * H * .4);
+      cx.save(); cx.translate(0, (1 - out3(seg(t, .55, .85))) * H * .4);
       sprigs.forEach(function (sp) {
         cx.strokeStyle = '#2f4a2a'; cx.lineWidth = 4; cx.beginPath(); sp.pts.forEach(function (p, i) { i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1]); }); cx.stroke();
         cx.fillStyle = '#3f6b3a';
@@ -212,7 +227,6 @@
   }
 
   var sun = function (n) { return n === 'sydney' ? [W > 700 ? .4 : .47, .585] : [W > 700 ? .93 : .8, W > 700 ? (n === 'west' ? .53 : .5) : (n === 'west' ? .56 : .535)]; };
-  var sink = function (d, l) { return d * H * (.5 + .05 * l); };
 
   /* ---- shared city pieces ---- */
   // windows live in a few buckets so the lights come on in waves
@@ -278,11 +292,11 @@
     c.glit = []; for (i = 0; i < 170; i++) c.glit.push([r(), r(), r(), r() * 6.3]);
     return c;
   }
-  function drawSydney(t, time, up, far, near, haze, drop, sx, sy) {
-    var c = city, i, g, wy = c.wy, col = function (d) { return blend(far, near, d); }, px = mouse.sx;
-    var at = function (l) { cx.setTransform(base[0], 0, 0, base[0], -px * (4 + l * 5) * base[0], sink(drop, l) * base[0]); };
+  function drawSydney(t, up, far, near, haze) {
+    var c = city || (city = sydney(rng(88))), i, g, wy = c.wy, col = function (d) { return blend(far, near, d); };
+    var at = function () {};
     cx.save();
-    cx.beginPath(); cx.rect(-50, 0, W + 100, wy + sink(drop, 2)); cx.clip();
+    cx.beginPath(); cx.rect(-50, 0, W + 100, wy); cx.clip();
     at(0); fillLand(c.north.p, wy - H * .05, col(.22), haze, .2); cx.fillStyle = rgb(col(.3)); cx.fill(c.ns); lampsOn(c.wn, t, up);
     at(.6); cx.fillStyle = rgb(col(.24)); cx.fill(c.back); lampsOn(c.wb, t, up, '255,214,150');
     cx.fillStyle = rgb(col(.34)); cx.fill(c.tower); cx.fillStyle = rgb(blend(col(.4), [255, 190, 80], .35 + .3 * t)); cx.fill(c.cap);
@@ -290,18 +304,13 @@
     at(1); g = cx.createLinearGradient(0, wy - H * .16, 0, wy); g.addColorStop(0, rgb(col(.42))); g.addColorStop(1, rgb(blend(col(.42), haze, .2))); cx.fillStyle = g; cx.fill(c.front); lampsOn(c.wf, t, up);
     cx.restore();
     // harbour
-    cx.save(); cx.setTransform(base[0], 0, 0, base[0], 0, sink(drop, 2) * base[0]);
+    cx.save();
     g = cx.createLinearGradient(0, wy, 0, H); g.addColorStop(0, rgb(blend(haze, far, .35))); g.addColorStop(.3, rgb(blend(mix(2, t), near, .4))); g.addColorStop(1, rgb(near));
     cx.fillStyle = g; cx.fillRect(-60, wy, W + 120, H);
     // reflections
-    cx.save(); cx.beginPath(); cx.rect(-60, wy, W + 120, H); cx.clip(); cx.translate(-px * 9, wy * 2 - wy * .4); cx.scale(1, -.6 / 1); cx.translate(0, 0);
+    cx.save(); cx.beginPath(); cx.rect(-60, wy, W + 120, H); cx.clip(); cx.translate(0, wy * 2 - wy * .4); cx.scale(1, -.6 / 1); cx.translate(0, 0);
     cx.globalAlpha = .3; cx.fillStyle = rgb(near); cx.fill(c.front); cx.fill(c.stone); cx.fill(c.pyl);
     cx.globalAlpha = .4; lampsOn(c.wf, t, up); cx.restore();
-    for (i = 0; i < c.glit.length; i++) {
-      var q = c.glit[i], d = q[1] * q[1], y = wy + 2 + d * H * .2, tw = .5 + .5 * Math.sin(time * .0016 + q[3]);
-      if (up > .1 && i < 95) { cx.fillStyle = 'rgba(255,232,180,' + up * tw * .85 + ')'; var sp = R0() * (.55 + d * 1.6); cx.fillRect(sx + (q[0] - .5) * sp * 2 - 8, y, 8 + q[2] * 22 * (.5 + d), 1 + d * 2); }
-      else { cx.fillStyle = 'rgba(255,255,255,' + tw * .13 + ')'; cx.fillRect(q[0] * W, y, 14 + q[2] * 46, 1); }
-    }
     cx.restore();
     // bridge
     cx.save(); at(1.6); var steel = rgb(col(.72)), u = c.u;
@@ -309,12 +318,20 @@
     cx.strokeStyle = steel; cx.lineCap = 'butt'; cx.lineWidth = Math.max(.7, 1.1 * u); cx.stroke(c.hang); cx.lineWidth = Math.max(.8, 1.7 * u); cx.stroke(c.web); cx.lineWidth = Math.max(1.8, 4.2 * u); cx.lineJoin = 'round'; cx.stroke(c.arch);
     if (up > 0) { cx.save(); cx.translate(0, -1.2 * u); cx.strokeStyle = 'rgba(255,214,150,' + up * .55 + ')'; cx.lineWidth = Math.max(.7, .9 * u); cx.stroke(c.arch); cx.restore(); }
     cx.fillStyle = steel; cx.fill(c.deck); cx.fillStyle = rgb(blend(col(.62), [236, 190, 140], .3 * up)); cx.fill(c.stone);
+    cx.restore();
+  }
+  function liveSydney(t, time) {
+    var c = city, i, wy = c.wy, u = c.u, near = mix(5, t), up = seg(t, .5, 1), sx = sun('sydney')[0] * W;
+    for (i = 0; i < c.glit.length; i++) {
+      var q = c.glit[i], d = q[1] * q[1], y = wy + 2 + d * H * .2, tw = .5 + .5 * Math.sin(time * .0016 + q[3]);
+      if (up > .1 && i < 95) { cx.fillStyle = 'rgba(255,232,180,' + up * tw * .85 + ')'; var sp = R0() * (.55 + d * 1.6); cx.fillRect(sx + (q[0] - .5) * sp * 2 - 8, y, 8 + q[2] * 22 * (.5 + d), 1 + d * 2); }
+      else { cx.fillStyle = 'rgba(255,255,255,' + tw * .13 + ')'; cx.fillRect(q[0] * W, y, 14 + q[2] * 46, 1); }
+    }
     var on = seg(t, .03, .2);
     for (i = 0; i < 26; i++) { var dir = i % 2 ? 1 : -1, xx = ((time * .02 * dir * (1 + i % 3 * .15) + i * 137) % (W + 80) + W + 80) % (W + 80) - 40; if (xx > c.endX) continue; cx.fillStyle = dir > 0 ? 'rgba(255,240,200,' + on + ')' : 'rgba(255,96,70,' + on + ')'; cx.fillRect(xx, c.dk - 5 * u - (i % 2), Math.max(2, 2.4 * u), Math.max(1.4, 1.6 * u)); }
     // red light on the arch, and a ferry
     cx.fillStyle = 'rgba(255,70,60,' + on * (.5 + .5 * Math.sin(time * .003)) + ')'; cx.beginPath(); cx.arc(c.bx, wy - 138 * u, Math.max(1.5, 1.8 * u), 0, 7); cx.fill();
-    cx.restore();
-    cx.save(); cx.setTransform(base[0], 0, 0, base[0], 0, sink(drop, 3) * base[0]);
+    cx.save();
     var fs = Math.max(.75, Math.min(1.35, W / 1200)), fx = W * 1.08 - (time * .011 + W * .42) % (W * 1.2), fy = wy + H * .062 + Math.sin(time * .0011) * 1.2;
     cx.translate(fx, fy); cx.scale(fs, fs);
     cx.fillStyle = 'rgba(255,255,255,.2)'; cx.fillRect(-44, 9, 150, 1.6); cx.fillRect(-30, 13, 96, 1.2);
@@ -360,25 +377,27 @@
       if (prev === null) prev = x - gap; [[-12, 7], [12, 7], [0, 17]].forEach(function (o) { c.wires.moveTo(prev + o[0], py + o[1]); c.wires.quadraticCurveTo((prev + x) / 2 + o[0], py + o[1] + 17, x + o[0], py + o[1]); }); prev = x; }
     return c;
   }
-  function drawWest(t, time, up, far, near, haze, drop) {
-    var c = plain, i, col = function (d) { return blend(far, near, d); }, px = mouse.sx;
-    var at = function (l) { cx.setTransform(base[0], 0, 0, base[0], -px * (4 + l * 6) * base[0], sink(drop, l) * base[0]); };
+  function drawWest(t, up, far, near, haze) {
+    var c = plain || (plain = west(rng(31))), i, col = function (d) { return blend(far, near, d); };
+    var at = function () {};
     var row = function (n, d) { var R1 = c.rows[n]; cx.fillStyle = rgb(blend(col(d), [20, 60, 50], .2)); cx.fill(R1.tree); cx.fillStyle = rgb(col(d - .04)); cx.fill(R1.wall); cx.fillStyle = rgb(blend(col(d + .1), n % 2 ? [150, 70, 60] : [90, 90, 130], .22)); cx.fill(R1.roof); cx.fillStyle = rgb(blend(col(d), [90, 140, 230], .4)); cx.fill(R1.sol); lampsOn(R1.win, t, up * .5, '255,218,140'); };
-    var on = seg(t, .02, .16);
     cx.save();
     at(0); cx.fillStyle = rgb(col(.05)); cx.fill(c.cbd); fillLand(c.h0.p, H * .61, col(.1), haze, 0);
     at(.6); cx.fillStyle = rgb(col(.2)); cx.fill(c.pb); lampsOn(c.wpb, t, up); cx.fillStyle = rgb(col(.32)); cx.fill(c.para); lampsOn(c.wp, t, up);
     at(1); fillLand(c.h1.p, H * .64, col(.26), haze, .1);
     at(1.4); fillLand(c.h2.p, H * .68, col(.4), haze, .2);
-    for (i = 0; i < c.pts.length; i++) { var q = c.pts[i], a = seg(t, .01 + q[3] * .3, .05 + q[3] * .3) * (.6 + .4 * Math.sin(time * .002 + q[4])) * (1 - up * .5); if (a > 0) { cx.fillStyle = (q[5] ? 'rgba(210,232,255,' : 'rgba(255,206,120,') + a + ')'; cx.fillRect(q[0], q[1], q[2], q[2]); } }
+    for (i = 0; i < c.pts.length; i++) { var q = c.pts[i], a = seg(t, .01 + q[3] * .3, .05 + q[3] * .3) * (.6 + .4 * Math.sin(q[4])) * (1 - up * .5); if (a > 0) { cx.fillStyle = (q[5] ? 'rgba(210,232,255,' : 'rgba(255,206,120,') + a + ')'; cx.fillRect(q[0], q[1], q[2], q[2]); } }
     at(1.8); row(0, .5);
-    // the M4, streaming towards the city
-    for (i = 0; i < 64; i++) { var dir = i % 2, k = ((time * .000028 * (1 + i % 4 * .12) + i / 64) % 1); if (dir) k = 1 - k; var x = lerp(W * -.02, W * (W > 700 ? .7 : .6), k), y = H * lerp(.775, .665, Math.pow(k, .55)) + Math.sin(k * 5) * H * .006 + dir * 3 * (1 - k); cx.fillStyle = dir ? 'rgba(255,244,214,' + on + ')' : 'rgba(255,84,60,' + on + ')'; var z = lerp(3.4, 1, k); cx.fillRect(x, y, z * 1.2, z); }
     at(2.2); row(1, .62);
     var g = cx.createLinearGradient(0, H * .79, 0, H * .83); g.addColorStop(0, rgb(blend(mix(3, t), far, .15))); g.addColorStop(1, rgb(blend(mix(2, t), near, .25))); cx.fillStyle = g; cx.fill(c.riverP);
     at(3); fillLand(c.h3.p, H * .84, col(.8), haze, .8); row(2, .82);
     cx.fillStyle = rgb(col(.97)); cx.fill(c.poles); cx.strokeStyle = rgb(col(.97)); cx.lineWidth = 1.1; cx.stroke(c.wires);
     cx.restore();
+  }
+  function liveWest(t, time) {
+    var i, on = seg(t, .02, .16);
+    // the M4, streaming towards the city
+    for (i = 0; i < 64; i++) { var dir = i % 2, k = ((time * .000028 * (1 + i % 4 * .12) + i / 64) % 1); if (dir) k = 1 - k; var x = lerp(W * -.02, W * (W > 700 ? .7 : .6), k), y = H * lerp(.775, .665, Math.pow(k, .55)) + Math.sin(k * 5) * H * .006 + dir * 3 * (1 - k); cx.fillStyle = dir ? 'rgba(255,244,214,' + on + ')' : 'rgba(255,84,60,' + on + ')'; var z = lerp(3.4, 1, k); cx.fillRect(x, y, z * 1.2, z); }
   }
   var base = [1], R0 = function () { return Math.min(W, H) * .085; };
 
@@ -393,17 +412,21 @@
   var bar = win.querySelector('.bar'), bp = win.querySelector('.bp'), nw = win.querySelector('.new');
   var nbs = [].slice.call(win.querySelectorAll('.nb')), words = [].slice.call(win.querySelectorAll('.n-head .w>span')), cards = [].slice.call(win.querySelectorAll('.n-card'));
   var lock = url.innerHTML, bits = [], urlState = 1, PRO = .13;
-  var play = $('play'), more = $('more'), caps = [].slice.call($('cap').children), CAP = [[-.05, .1], [.12, .29], [.31, .455], [.475, .63]], auto = 0;
+  var play = $('play'), more = $('more'), caps = [].slice.call($('cap').children), CAP = [[-.05, .1], [.12, .29], [.31, .455], [.475, .63]], auto = 0, M = {};
+  var hole = $('hole'), pause = $('pause');
 
   function size() {
-    var b = stage.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, b.width < 800 ? 2 : 1.6);
+    var b = stage.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 1.5);
     if (Math.abs(b.width - W) < 1 && Math.abs(b.height - H) < 1) return false;
     W = b.width; H = b.height; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); base[0] = dpr;
-    build(); return true;
+    build();
+    // layout is read here only, never while scrolling
+    var ss = scene.getBoundingClientRect(); M.y0 = ss.top + scrollY - (calm ? 0 : parseFloat(getComputedStyle(stage).top) || 0); M.len = Math.max(1, ss.height - H);
+    M.ww = win.offsetWidth; M.wh = win.offsetHeight; M.top = win.offsetTop;
+    return true;
   }
 
   function live() {
-    root.classList.add('ny-live');
     var r = rng(77), cols = innerWidth < 760 ? 3 : 6, rows = innerWidth < 760 ? 5 : 4;
     for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++) {
       var d = document.createElement('div'); d.className = 'tile-o';
@@ -417,13 +440,15 @@
     /* The drone flight (new-year-3d.js) takes over from the 2D scene once it has loaded.
        At the top of the page it flies itself; during the rebuild the scroll flies it. */
     var fly = null, hold3d = /[?&]fly=hold\b/.test(location.search);
+    var small = W < 760 || innerWidth < 760;
     function takeOff() {
       if (!window.NY3D) return;
       var c3 = document.createElement('canvas'); c3.id = 'sky3'; c3.setAttribute('aria-hidden', 'true');
-      var g3 = null; try { g3 = window.NY3D(c3, W < 760); } catch (e) { console.warn(e); }
-      if (!g3) return;
+      var g3 = null, t0 = performance.now(); try { g3 = window.NY3D(c3, small); } catch (e) { console.warn(e); }
+      // if just building the world was a struggle, flying through it would be too
+      if (!g3 || (performance.now() - t0 > 1400 && !hold3d)) return;
       cv.parentNode.insertBefore(c3, cv.nextSibling);
-      var s = .008, v = 0, veil = 0, dark = 0, cut = false, was = 0, born = 0, scale = 1, slow = 0, n = -50, ms = 0, clock = 0, step = 1 / 60, light = null;
+      var s = .008, v = 0, veil = 0, dark = 0, cut = false, was = 0, born = 0, scale = 1, slow = 0, n = -12, ms = 0, odd = false, first = true, clock = 0, step = 1 / 60, light = null;
       var quit = function () { fly = null; c3.remove(); };
       // critically damped glide with a speed limit: no snap when the scroll jumps
       var glide = function (goal, time, top, dt) {
@@ -435,38 +460,62 @@
         // even out the frame times, so one late frame doesn't show as a jolt
         step += (Math.min(.05, gap / 1000) - step) * .12; var dt = step; clock += dt;
         // match sharpness to what the device can keep up with; give up gracefully if it can't
-        if (gap < 1500 && ++n > 0) { ms += gap; if (n === 60 || ms > 3000) { var avg = ms / n; n = ms = 0; if (!hold3d) {
-          if (avg > 140) { quit(); return false; }
-          if (avg > 25) { if (scale > .5) scale = Math.max(.5, scale * (avg > 45 ? .65 : .82)); else if (avg > 55 && ++slow > 1) { quit(); return false; } }
+        // (checked every 24 frames, so a weak phone is back on the light 2D scene in about a second)
+        if (gap < 1500 && ++n > 0) { ms += gap; if (n === 24 || ms > 1100) { var avg = ms / n; n = ms = 0; if (!hold3d) {
+          if (avg > 55) { quit(); return false; }
+          if (avg > 22) { if (scale > .6) scale = Math.max(.6, scale * (avg > 34 ? .66 : .82)); else if (avg > 34 && ++slow > 1) { quit(); return false; } }
         } } }
         var q = seg(raw, 0, PRO), p = clamp((raw - PRO) / (1 - PRO));
+        // arriving part-way down (Back button, refresh): start where the scroll already is
+        if (first) { first = false; if (q >= .6) { s = lerp(.4, .795, seg(p, .22, .96)); cut = true; } }
+        if (paused && q < .6 && dark === 0) { dt = 0; clock -= step; }
         if (q < .6) {
-          // cruising by itself; at the end it flies into the sun and fades back to the valley
+          // cruising by itself; at the end it fades to dusk and wakes up back in the valley
           cut = false; dark = Math.max(0, dark - dt * 1.4);
-          v += (1 / 66 - v) * (1 - Math.exp(-dt * .9)); s += v * dt;
+          v += ((paused ? 0 : 1 / 66) - v) * (1 - Math.exp(-dt * .9)); s += v * dt;
           if (s >= 1) { s = 0; veil = 1; }
         } else {
           // the rebuild starts over the suburbs at night; move there in the dark, behind the old site
           if (!cut) { dark = Math.min(1, dark + dt * 3); if (dark >= 1 || Math.abs(s - .4) < .03) { if (dark >= 1) { s = .4; v = 0; } cut = true; } }
-          else { dark = Math.max(0, dark - dt * .9); glide(lerp(.4, .795, seg(p, .22, .96)) + .005 * Math.sin(clock * .16) * seg(p, .9, 1), 1.1, .085, dt); }
+          else { dark = Math.max(0, dark - dt * .9); glide(lerp(.4, .795, seg(p, .22, .96)) + .005 * Math.sin(clock * .16) * seg(p, .9, 1) * (paused ? 0 : 1), 1.1, .085, dt); }
         }
         veil = s > .93 ? Math.max(veil, io3(seg(s, .93, .995))) : Math.max(0, veil - dt * .36);
-        light = light === null ? t : light + (t - light) * (1 - Math.exp(-dt * 2.6)); t = light;
+        light = light === null ? t : light + (t - light) * (1 - Math.exp(-step * 2.6)); if (paused && Math.abs(t - light) < .002) light = t; t = light;
         var a = seg(s, .26, .37), b = seg(s, .64, .78), pal = [];
         for (var i = 0; i < 6; i++) pal.push(blend(blend(mixIn(KEYS.mountains, i, t), mixIn(KEYS.west, i, t), a), mixIn(KEYS.sydney, i, t), b));
-        var d = Math.min(devicePixelRatio || 1, 1.6, Math.sqrt(2.4e6 / (W * H))) * scale;
+        if (paused) { if (q >= .6) clock -= step; }
+        // while the old site hides most of the view, every second frame is plenty
+        if (p > 0 && p < .19 && dark === 0 && (odd = !odd)) return true;
+        var d = Math.min(devicePixelRatio || 1, small ? 1.2 : 1.5, Math.sqrt((small ? .75e6 : 1.9e6) / (W * H))) * scale;
         if (!g3.render({ s: s, t: t, time: clock, mx: mouse.sx, my: mouse.sy, pal: pal, w: Math.round(W * d), h: Math.round(H * d), veil: veil * veil * (3 - 2 * veil), dark: dark })) { quit(); return false; }
         c3.style.opacity = 1; return now - born > 1300;
       } };
     }
-    if (!(navigator.connection && navigator.connection.saveData)) {
-      var fetch3 = function () { var e = document.createElement('script'); e.src = '/new-year-3d.js'; e.onload = function () { setTimeout(takeOff, 60); }; document.body.appendChild(e); };
-      if (document.readyState === 'complete') setTimeout(fetch3, 250); else addEventListener('load', function () { setTimeout(fetch3, 250); });
+    // Worth fetching the 3D world? Only with a real GPU behind WebGL2, and not on weak or data-saving devices.
+    function strong() {
+      var nv = navigator, net = nv.connection || {};
+      if (hold3d) return true;
+      if (net.saveData || /2g|3g/.test(net.effectiveType || '') || (nv.deviceMemory && nv.deviceMemory < 4) || (nv.deviceMemory && nv.hardwareConcurrency && nv.hardwareConcurrency < 4)) return false;
+      try {
+        var gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }); if (!gl) return false;
+        var x = gl.getExtension('WEBGL_debug_renderer_info'), nm = x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : '', lose = gl.getExtension('WEBGL_lose_context');
+        if (lose) lose.loseContext();
+        return !/swiftshader|llvmpipe|software|basic render/i.test(nm);
+      } catch (e) { return false; }
     }
+    var asked = false;
+    function fetch3() {
+      if (asked || !seen || document.readyState !== 'complete') return; asked = true;
+      (window.requestIdleCallback || function (f) { setTimeout(f, 250); })(function () {
+        if (!strong()) return;
+        var e = document.createElement('script'); e.src = '/new-year-3d.js'; e.onload = function () { setTimeout(takeOff, 60); }; document.body.appendChild(e);
+      }, { timeout: 1500 });
+    }
+    addEventListener('load', function () { setTimeout(fetch3, 200); });
     var cur = -1, dirty = true, seen = true, last = 0;
+    if (document.readyState === 'complete') setTimeout(fetch3, 200);
     function target() {
-      var b = scene.getBoundingClientRect(), t = parseFloat(getComputedStyle(stage).top) || 0;
-      return clamp((t - b.top) / (b.height - H));
+      return clamp((scrollY - M.y0) / M.len);
     }
     function paint(raw) {
       // opening shot (sunrise and headline) for the first PRO of the scroll, then the rebuild
@@ -476,19 +525,20 @@
       intro.style.transform = 'translateY(' + -gone * 90 + 'px)';
       caps.forEach(function (e, i) { var a = CAP[i][0], b = CAP[i][1]; e.style.opacity = (i ? seg(p, a, a + .02) : seg(q, .75, 1)) * (1 - seg(p, b, b + .02)); });
       more.style.opacity = auto ? 0 : seg(q, .8, 1) * (1 - seg(p, .6, .64));
-      // window: rises from below, sits centred, then becomes the whole screen
-      var a = out3(seg(q, .35, 1)), z = io3(seg(p, .64, .78)), m = W < 760;
-      var mx = m ? 12 : Math.max(24, (W - 1240) / 2);
-      var L = lerp(mx, 0, z), T = lerp(lerp(H + 30, 76, a), 0, z);
-      var B = lerp(lerp(54 - H, 54, a), 0, z), bh = lerp(44, 0, z);
-      win.style.left = win.style.right = L + 'px'; win.style.top = T + 'px'; win.style.bottom = B + 'px';
-      win.style.setProperty('--dim', (.74 * a * (1 - z)).toFixed(3));
-      win.style.borderRadius = lerp(14, 0, z) + 'px';
-      bar.style.height = bh + 'px'; view.style.top = bh + 'px'; bar.style.opacity = 1 - z;
+      // window: rises from below, sits centred, then grows until its frame has left the screen.
+      // Only transform and opacity change, so nothing on the page is ever laid out again.
+      var a = out3(seg(q, .35, 1)), z = io3(seg(p, .64, .78)), room = H - 92, vh = M.wh - 44;
+      var k1 = Math.max(1, Math.min(W / M.ww, room / vh)), k0 = lerp(1, k1, z), ty = lerp(0, Math.max(0, (room - vh * k1) / 2) - M.top - 44 * k1, z) + (1 - a) * (H + 30 - M.top);
+      win.style.visibility = hole.style.visibility = a > 0 ? 'visible' : 'hidden';
+      win.style.opacity = seg(q, .35, .56).toFixed(3); // fades in as it rises past the chat bubble
+      win.style.transform = 'translateY(' + ty.toFixed(2) + 'px)' + (k0 > 1 ? ' scale(' + k0.toFixed(4) + ')' : '');
+      hole.style.transform = 'translateY(' + ((1 - a) * (H + 30 - M.top)).toFixed(2) + 'px) scale(' + (1 + z * .5).toFixed(3) + ')'; hole.style.opacity = (a * (1 - z)).toFixed(3);
+      bar.style.opacity = 1 - seg(z, 0, .5);
+      old.classList.toggle('falling', p > .08 && p < .42); old.style.visibility = p > .42 ? 'hidden' : '';
       for (var i = 0; i < bits.length; i++) {
         var b = bits[i], k = seg(p, b.a, b.a + .13), e = b.e.style;
         if (k >= 1) { e.visibility = 'hidden'; continue; }
-        e.visibility = '';
+        e.visibility = 'inherit';
         e.transform = k ? 'perspective(1100px) translate(' + b.dx * k * W * .5 + 'px,' + (-H * .16 * Math.sin(Math.min(1, k * 2.4) * Math.PI) * .5 + k * k * H * 1.45) + 'px) rotateX(' + b.rx * k + 'deg) rotate(' + b.rot * k + 'deg) scale(' + lerp(1, b.s, k) + ')' : '';
       }
       var st = p < .3 ? 0 : 1;
@@ -514,30 +564,34 @@
     }
     // sunrise at the top, back to midnight for the old site, then sunrise again
     function tOf(raw) { var p = clamp((raw - PRO) / (1 - PRO)); if (raw < PRO) return 1 - io3(seg(raw, .012, PRO * .92)); return lerp(0, .4, seg(p, .3, .62)) + .6 * io3(seg(p, .62, .9)); }
+    var lastStill = 0, idle = 0;
     function frame(now) {
       if (!seen) return;
       requestAnimationFrame(frame);
-      if (now - last < 6) return; var dt = Math.min(.05, (now - last) / 1000); last = now;
+      if (now - last < 11) return; var dt = Math.min(.05, (now - last) / 1000); last = now; // 60 a second is enough, even on 120 Hz screens
       var tg = target();
       if (cur < 0) cur = tg;
       var was = cur; cur += (tg - cur) * (1 - Math.exp(-dt * 9)); if (Math.abs(tg - cur) < .0002) cur = tg;
-      var ease = 1 - Math.exp(-dt * 1.7); mouse.sx += ((mouse.on ? mouse.x - .5 : 0) - mouse.sx) * ease; mouse.sy += ((mouse.on ? mouse.y - .5 : 0) - mouse.sy) * ease;
-      if (dirty || was !== cur) { paint(cur); dirty = false; }
-      // drift between the three views at the top of the page (2D scene only)
-      if (!fly && cur < .015 && now - swAt > 7500) { if (swAt < 0) swAt = now; else { go(PLACES[(PLACES.indexOf(place) + 1) % 3], now); swAt = now; } }
-      morph = clamp((now - swAt) / SW); if (from === place) morph = 1;
+      var ease = 1 - Math.exp(-dt * 1.7), on = mouse.on && !paused; mouse.sx += ((on ? mouse.x - .5 : 0) - mouse.sx) * ease; mouse.sy += ((on ? mouse.y - .5 : 0) - mouse.sy) * ease;
+      var moved = dirty || was !== cur;
+      if (moved) { paint(cur); dirty = false; idle = now; }
+      if (paused && now - idle > 6000) return; // everything has settled: stop drawing until something changes
       if (fly && fly.frame(cur, tOf(cur), now)) return;
+      // the 2D scene: 30 frames a second, drifting between the three views at the top of the page
+      if (!moved && now - lastStill < 32) return; lastStill = now;
+      if (!fly && !paused && cur < .015 && now - swAt > 7500) { if (swAt < 0) swAt = now; else { go(PLACES[(PLACES.indexOf(place) + 1) % 3], now); swAt = now; } }
+      morph = clamp((now - swAt) / SW); if (from === place) morph = 1;
       draw(tOf(cur), now);
     }
     new ResizeObserver(function () { size(); dirty = true; }).observe(stage);
-    new IntersectionObserver(function (es) { var v = es[0].isIntersecting; if (v && !seen) { seen = true; requestAnimationFrame(frame); } seen = v; }).observe(stage);
-    if (matchMedia('(hover:hover)').matches) stage.addEventListener('pointermove', function (e) { var b = stage.getBoundingClientRect(); mouse.on = true; mouse.x = (e.clientX - b.left) / W; mouse.y = (e.clientY - b.top) / H; });
+    new IntersectionObserver(function (es) { var v = es[0].isIntersecting; if (v && !seen) { seen = true; requestAnimationFrame(frame); } seen = v; if (v) fetch3(); }).observe(stage);
+    if (matchMedia('(hover:hover)').matches) stage.addEventListener('pointermove', function (e) { mouse.on = true; mouse.x = e.clientX / W; mouse.y = clamp((e.clientY - 68) / H); });
     stage.addEventListener('pointerleave', function () { mouse.on = false; });
     // keyboard users tabbing to the finale button get taken to it
-    fin.addEventListener('focusin', function () { if (cur < .9) scrollTo(0, scene.offsetTop + scene.offsetHeight); });
+    fin.addEventListener('focusin', function () { if (cur < .9) scrollTo({ top: M.y0 + M.len, behavior: 'instant' }); });
     // tapping the button plays the whole scene; any scroll, tap or key hands control back
     play.addEventListener('click', function () {
-      var y0 = scrollY, y1 = scene.getBoundingClientRect().top + scrollY + scene.offsetHeight - H - (parseFloat(getComputedStyle(stage).top) || 0), t0 = performance.now(), id = ++auto;
+      var y0 = scrollY, y1 = M.y0 + M.len, t0 = performance.now(), id = ++auto;
       var stop = function () { auto = 0; dirty = true; ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (n) { removeEventListener(n, stop); }); };
       ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (n) { addEventListener(n, stop, { passive: true }); });
       (function step(now) {
@@ -547,9 +601,24 @@
         if (k < 1) requestAnimationFrame(step); else stop();
       })(t0);
     });
-    size(); requestAnimationFrame(frame);
+    pause.addEventListener('click', function () {
+      paused = !paused; label(); dirty = true;
+      try { sessionStorage.setItem('ny-paused', paused ? '1' : '0'); } catch (e) {}
+    });
+    function label() { root.classList.toggle('ny-paused', paused); pause.lastElementChild.textContent = paused ? 'Play motion' : 'Pause motion'; }
+    label();
+    // "Book your free call" in the finale leaves the site: coming Back lands on the finale again
+    fin.addEventListener('click', function (e) { if (e.target.closest('a[href="/book"]')) try { sessionStorage.setItem('ny-back', '1'); } catch (x) {} });
+    addEventListener('pageshow', function (e) {
+      var back; try { back = sessionStorage.getItem('ny-back'); sessionStorage.removeItem('ny-back'); } catch (x) {}
+      var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      if (!back || !(e.persisted || (nav && nav.type === 'back_forward'))) return;
+      var land = function () { size(); scrollTo({ top: M.y0 + M.len, behavior: 'instant' }); cur = 1; dirty = true; };
+      land(); requestAnimationFrame(function () { requestAnimationFrame(land); });
+    });
+    size(); cur = target(); paint(cur); dirty = false; requestAnimationFrame(frame);
   }
-  if (calm || !('ResizeObserver' in window)) {
+  if (calm) {
     size(); draw(1, 0);
     new ResizeObserver(function () { if (size()) draw(1, 0); }).observe(stage);
   } else live();
@@ -592,17 +661,45 @@
       v.style.setProperty('--lw', Math.max(4, lw)); v.style.setProperty('--ln', Math.max(8, n.length));
     });
     [].forEach.call(document.querySelectorAll('[data-biz]'), function (e) { e.textContent = t || 'Your business'; });
+    $('countn').textContent = biz.value.length; $('count').classList.toggle('full', biz.value.length >= biz.maxLength);
+    fit();
+  }
+  // Shrink the big name until its longest word fits the width and all its lines fit the height.
+  // Only a word that still can't fit at a small size is allowed to break.
+  function fit() {
+    ['pc', 'ph'].forEach(function (id) {
+      var box = $(id), v = box.lastChild; if (!v || !box.offsetWidth) return;
+      var e = v.querySelector('.pv-nm'), nav = v.querySelector('.pv-nav'), ft = v.querySelector('.pv-ft');
+      e.classList.remove('brk'); e.style.fontSize = '';
+      var px = parseFloat(getComputedStyle(e).fontSize), top = nav.offsetTop + nav.offsetHeight + 10 + (parseFloat(getComputedStyle(e).marginTop) || 0), min = Math.max(15, box.offsetWidth * .055);
+      var over = function () { return e.scrollWidth > e.clientWidth + 1 || e.offsetHeight > ft.offsetTop - top - 10; };
+      for (var i = 0; i < 40 && over(); i++) { if (px <= min && !e.classList.contains('brk')) e.classList.add('brk'); px *= .95; e.style.fontSize = px + 'px'; }
+    });
   }
   function show(k) { look = k; render($('pc')); render($('ph')); name(); }
   biz.addEventListener('input', name);
   $('pick').addEventListener('change', function (e) { show(e.target.value); });
   show('plumb');
+  if ('ResizeObserver' in window) new ResizeObserver(fit).observe($('pc'));
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fit);
   var once = function (e, fn, o) { new IntersectionObserver(function (es, ob) { if (es.some(function (x) { return x.isIntersecting; })) { ob.disconnect(); fn(); } }, o).observe(e); };
   once($('try'), function () {
     var l = el('link'); l.rel = 'stylesheet';
     l.href = 'https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@900&family=Bodoni+Moda:opsz,wght@6..96,500&family=Caprasimo&family=Young+Serif&display=swap';
     document.head.appendChild(l);
   }, { rootMargin: '1200px' });
+
+  /* ---------------- chat bubble ---------------- */
+  // phones: once the scene is gone, the bubble gets its own bar (#dock) so it can't cover text
+  function dock() { root.classList.toggle('ny-dock', scrollY > M.y0 + M.len + 6); }
+  addEventListener('scroll', dock, { passive: true }); dock();
+  // the widget only fades its closed panel out, so keep Tab and screen readers out of it here
+  (function guard() {
+    var p = document.getElementById('xw-panel');
+    if (!p) { if ('MutationObserver' in window) { var w = new MutationObserver(function () { if (document.getElementById('xw-panel')) { w.disconnect(); guard(); } }); w.observe(document.body, { childList: true }); } return; }
+    var sync = function () { var open = p.classList.contains('xw-open'); if (p.inert === open) p.inert = !open; p.style.visibility = open ? '' : 'hidden'; };
+    new MutationObserver(sync).observe(p, { attributes: true, attributeFilter: ['class'] }); sync();
+  })();
 
   /* ---------------- offer ---------------- */
   [].forEach.call(document.querySelectorAll('[data-see]'), function (e) { once(e, function () { e.classList.add('in'); }, { threshold: .45 }); });
