@@ -227,19 +227,7 @@ main{isolation:isolate}main:focus{outline:none}
 .intro h1{font-size:clamp(3.3rem,9.1vw,8.6rem);line-height:.92;letter-spacing:-.045em;margin:0 0 .22em;text-wrap:balance}
 .intro-row{display:flex;gap:20px 40px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .intro p{font-size:clamp(1.06rem,1.5vw,1.3rem);line-height:1.5;color:#e3e8f6;max-width:34em}
-/* Soft dark clouds behind white text over the sky, one per line block so the view stays bright.
-   --k is the strength: lines that can cross the sun or the bright horizon need .6, headlines up in
-   the darker sky much less. Checked at 4.5:1 or better through the whole flight and scroll. */
-.intro h1,.intro p,.deal li+li,.finale h2,.finale p,.n-head,.n-nav{position:relative}
-.new{isolation:isolate} /* like .intro and .finale: keeps every cloud behind ALL the text in its block */
-.intro h1,.intro p,.finale h2,.finale p{width:fit-content}
-.intro h1:before,.intro p:before,.deal li+li:before,.finale h2:before,.finale p:before,.n-head:after,.n-nav:after{content:"";position:absolute;z-index:-1;inset:-20px -26px;border-radius:30px;background:rgba(9,12,46,var(--k,.6));filter:blur(18px);pointer-events:none}
-.intro h1,.finale h2{--k:.4}.n-nav{--k:.6}
-.intro h1:before,.finale h2:before{inset:-26px -40px;filter:blur(24px)}
-.n-head{--k:.74}.n-head:after{inset:-26px -34px -34px}
-.intro p{--k:.58}.intro p:before,.deal li+li:before{inset:-24px -34px;filter:blur(18px)}
-.ny-live .n-head:after,.ny-live .n-nav:after{opacity:var(--f,0)}
-.intro h1,.finale h2{text-shadow:0 2px 20px rgba(9,12,46,.4)}
+.intro h1,.finale h2{text-shadow:0 2px 26px rgba(12,12,48,.34)}
 .intro p,.finale p{font-weight:500;color:#fff;text-shadow:0 1px 3px rgba(12,12,48,.45),0 0 20px rgba(12,12,48,.6)}
 .intro .btn{font-size:1.08rem;padding:17px 30px}
 .deal{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;color:#fff;font-weight:700;font-size:clamp(1rem,1.25vw,1.12rem);line-height:1.3;text-shadow:0 1px 3px rgba(12,12,48,.5),0 0 18px rgba(12,12,48,.6)}
@@ -302,7 +290,6 @@ main{isolation:isolate}main:focus{outline:none}
 .finale{position:relative;z-index:5;text-align:center;padding:10px 22px 90px;max-width:1100px;margin:0 auto}
 .finale h2{font-size:clamp(2.7rem,7.4vw,6.8rem);line-height:.96;letter-spacing:-.04em;margin-bottom:.24em;text-wrap:balance;color:#fff}
 .finale p{font-size:clamp(1.08rem,1.6vw,1.35rem);max-width:32em;margin:0 auto 26px;color:#fff;font-weight:500}
-.finale h2{margin-left:auto;margin-right:auto}
 .fin-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .finale .btn,.close .btn{font-size:1.08rem;padding:17px 30px}
 .finale .btn-g{background:rgba(9,13,40,.62);border-color:rgba(255,255,255,.55);color:#fff}
