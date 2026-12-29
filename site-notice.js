@@ -1,10 +1,12 @@
 /*
  * Site-wide notice banner.
  *
- * One file. scripts/generate-static-routes.js inserts
- * <script src="/site-notice.js"></script> right after <body> on every generated
- * route; index.html, agent-ready/index.html, agent-ready/terms/index.html
- * and 404.html (not generated) carry the same line by hand. Together that's every page.
+ * One file. scripts/generate-static-routes.js inserts a reserved notice slot
+ * and <script src="/site-notice.js" defer></script> right after <body> on every
+ * generated route; index.html, agent-ready/index.html, agent-ready/terms/index.html,
+ * privacy/index.html and 404.html (not generated) carry the same markup by hand.
+ * Together that's every page. The script is deferred so it does not block first
+ * paint; it does not use document.write or document.currentScript.
  *
  * To change the wording, edit NOTICE_HTML below. To retire the notice,
  * set NOTICE_ENABLED to false.

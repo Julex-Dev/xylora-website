@@ -39,7 +39,13 @@
 
   var preview = /[?&]holiday=preview\b/.test(location.search);
   var now = Date.now();
-  if (!ENABLED || (!preview && now >= CLOSURE_END)) return;
+  if (!ENABLED || (!preview && now >= CLOSURE_END)) {
+    var staleSlot = document.getElementById('holiday-form-note');
+    if (staleSlot) staleSlot.remove();
+    var staleBook = document.getElementById('holiday-book-note');
+    if (staleBook) staleBook.remove();
+    return;
+  }
   var swapReplyTimes = preview || now >= REPLY_SWAP_FROM;
 
   var CSS =
@@ -185,6 +191,14 @@
     var forms = document.querySelectorAll('#contactForm, form#f.form');
     for (var i = 0; i < forms.length; i++) {
       var form = forms[i];
+      var slot = document.getElementById('holiday-form-note');
+      if (slot && slot.parentNode === form.parentNode) {
+        if (!slot.querySelector('.xhn-note')) {
+          slot.removeAttribute('aria-hidden');
+          slot.appendChild(makeNote(FORM_NOTE).firstChild);
+        }
+        continue;
+      }
       if (isNote(form.previousElementSibling)) continue;
       form.parentNode.insertBefore(makeNote(FORM_NOTE), form);
     }
@@ -199,11 +213,17 @@
   }
 
   function addBookingNotes() {
+    var reserved = document.getElementById('holiday-book-note');
+    if (reserved && !reserved.querySelector('.xhn-note')) {
+      reserved.removeAttribute('aria-hidden');
+      reserved.appendChild(makeNote(BOOK_NOTE).firstChild);
+    }
     var links = document.querySelectorAll('a.btn[href="/book"], a.btn[href*="calendar.app.google"]');
     for (var i = 0; i < links.length; i++) {
       var a = links[i];
       // Skip the small nav buttons and footer links; notes go under main CTAs only.
       if (a.classList.contains('btn-s') || a.closest('nav, footer, #mainNav, .mobile-nav, body > header:not(#hero)')) continue;
+      if (reserved && a.closest('.hero')) continue;
       var parent = a.parentNode;
       var anchor = isOnlyButtons(parent) ? parent : a;
       var next = anchor.nextElementSibling;

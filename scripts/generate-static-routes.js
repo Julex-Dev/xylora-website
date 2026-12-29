@@ -121,20 +121,140 @@ function extractBalancedBlock(source, marker) {
 }
 
 /*
- * Site-wide notice: every generated route gets the shared banner script
- * (/site-notice.js) as the first thing inside <body>, so the notice lives in
- * one file instead of being pasted into each template. The pages this build
- * doesn't generate (index.html, agent-ready/, agent-ready/terms/, 404.html) include the
- * same line by hand. Skipped if a template already includes it.
+ * Site-wide notice: every generated route gets an in-flow notice slot plus
+ * the deferred banner script (/site-notice.js) as the first thing inside
+ * <body>, so the notice lives in one file instead of being pasted into each
+ * template. The slot holds layout until the deferred script swaps in the
+ * fixed banner, which keeps first paint free of a CDN round-trip and avoids
+ * CLS. The pages this build doesn't generate (index.html, agent-ready/,
+ * agent-ready/terms/, privacy/, 404.html) include the same markup by hand.
+ * A blocking tag already in the HTML is rewritten to defer.
  */
-const SITE_NOTICE_TAG = '<script src="/site-notice.js"></script>';
+const SITE_NOTICE_TAG = '<script src="/site-notice.js" defer></script>';
+const SITE_NOTICE_BLOCKING_TAG = '<script src="/site-notice.js"></script>';
+const SITE_NOTICE_SLOT =
+  '<div id="site-notice-slot" class="xsn-slot" aria-hidden="true">' +
+  '<div class="xsn-inner">' +
+  '<p class="xsn-text">We’re currently reviewing and updating our services. Some details on this site may change. For anything you’d like to know, email <a class="xsn-link" href="mailto:hello@xyloradigital.com">hello@xyloradigital.com</a>.</p>' +
+  '<span class="xsn-close" aria-hidden="true">&times;</span>' +
+  '</div></div>';
+const SITE_NOTICE_SLOT_STYLE =
+  '<style id="xsn-slot-style">' +
+  '.xsn-slot{position:relative;background:#0D0F0E;color:#E9EEEB;border-bottom:2px solid #E8A020;font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}' +
+  '.xsn-slot .xsn-inner{position:relative;max-width:1200px;margin:0 auto;padding:9px 52px;text-align:center;font-size:14px;line-height:1.5;font-weight:400;letter-spacing:0}' +
+  '.xsn-slot .xsn-text{margin:0}' +
+  '.xsn-slot .xsn-link{color:#00B37E;font-weight:500;text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}' +
+  '.xsn-slot .xsn-close{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;padding:0;background:none;border:0;color:#9AA8A1}' +
+  '@media(max-width:680px){.xsn-slot .xsn-inner{padding:8px 46px 8px 16px;font-size:13px;text-align:left}.xsn-slot .xsn-close{right:6px}}' +
+  '</style>';
 function injectSiteNotice(html) {
-  if (html.includes(SITE_NOTICE_TAG)) return html;
   const bodyOpen = /<body[^>]*>/i;
   if (!bodyOpen.test(html)) {
     throw new Error('generate-static-routes: no <body> tag found to inject the site notice into');
   }
-  return html.replace(bodyOpen, (m) => m + '\n' + SITE_NOTICE_TAG);
+  if (html.includes(SITE_NOTICE_BLOCKING_TAG)) {
+    html = html.split(SITE_NOTICE_BLOCKING_TAG).join(SITE_NOTICE_TAG);
+  }
+  const hasSlot = html.includes('id="site-notice-slot"');
+  const hasScript = html.includes(SITE_NOTICE_TAG);
+  const hasSlotStyle = html.includes('id="xsn-slot-style"') || html.includes('.xsn-slot{');
+  let injection = '';
+  if (!hasSlotStyle) injection += SITE_NOTICE_SLOT_STYLE + '\n';
+  if (!hasSlot) injection += SITE_NOTICE_SLOT + '\n';
+  if (!hasScript) injection += SITE_NOTICE_TAG;
+  if (!injection) return html;
+  return html.replace(bodyOpen, (m) => m + '\n' + injection);
+}
+
+/*
+ * Shared home inner-page CSS is authored once in theme/home-theme.css and
+ * inlined into any pages/*.html that contains a placeholder marker. Pages
+ * never link /theme/home-theme.css, so there is no extra blocking request.
+ */
+const HOME_THEME_CSS_PATH = path.join(ROOT, 'theme', 'home-theme.css');
+const HOME_THEME_MARKERS = [
+  '<!-- INLINE:theme/home-theme.css -->',
+  '/* INLINE:theme/home-theme.css */',
+];
+function inlineHomeTheme(html) {
+  const marker = HOME_THEME_MARKERS.find((m) => html.includes(m));
+  if (!marker) return html;
+  if (!fs.existsSync(HOME_THEME_CSS_PATH)) {
+    throw new Error('generate-static-routes: theme/home-theme.css is missing');
+  }
+  const css = fs.readFileSync(HOME_THEME_CSS_PATH, 'utf8');
+  if (css.includes('</style')) {
+    throw new Error('generate-static-routes: theme/home-theme.css must not contain </style');
+  }
+  const styleTag = '<style>\n' + css + '\n</style>';
+  let out = html;
+  for (const m of HOME_THEME_MARKERS) {
+    out = out.split(m).join(styleTag);
+  }
+  if (HOME_THEME_MARKERS.some((m) => out.includes(m))) {
+    throw new Error('generate-static-routes: home theme placeholder was not fully inlined');
+  }
+  if (/href=["']\/theme\/home-theme\.css["']/.test(out)) {
+    throw new Error('generate-static-routes: pages must not link /theme/home-theme.css');
+  }
+  return out;
+}
+
+/*
+ * Committed standalone pages (quote, privacy, prices, agent-ready, ai-check,
+ * 404) are served by Vercel as-is. They ship with theme/home-theme.css already
+ * inlined between HOME-THEME markers so a raw fetch never sees a placeholder
+ * or an extra stylesheet request. The build refreshes that inlined block from
+ * the shared CSS file and fails if a placeholder is left behind.
+ */
+const STANDALONE_THEME_PAGES = [
+  'quote/index.html',
+  'privacy/index.html',
+  'prices/index.html',
+  'agent-ready/index.html',
+  'agent-ready/start/index.html',
+  'agent-ready/terms/index.html',
+  'ai-check/index.html',
+  '404.html',
+];
+const HOME_THEME_START = '<!-- HOME-THEME:START -->';
+const HOME_THEME_END = '<!-- HOME-THEME:END -->';
+
+function refreshStandaloneHomeTheme() {
+  if (!fs.existsSync(HOME_THEME_CSS_PATH)) {
+    throw new Error('generate-static-routes: theme/home-theme.css is missing');
+  }
+  const css = fs.readFileSync(HOME_THEME_CSS_PATH, 'utf8');
+  if (css.includes('</style')) {
+    throw new Error('generate-static-routes: theme/home-theme.css must not contain </style');
+  }
+  const block = HOME_THEME_START + '\n<style>\n' + css + '\n</style>\n' + HOME_THEME_END;
+
+  for (const rel of STANDALONE_THEME_PAGES) {
+    const file = path.join(ROOT, rel);
+    if (!fs.existsSync(file)) {
+      throw new Error('generate-static-routes: missing standalone page ' + rel);
+    }
+    let html = fs.readFileSync(file, 'utf8');
+    if (HOME_THEME_MARKERS.some((m) => html.includes(m))) {
+      throw new Error('generate-static-routes: ' + rel + ' still has an unbuilt home theme placeholder');
+    }
+    if (/href=["']\/theme\/home-theme\.css["']/.test(html)) {
+      throw new Error('generate-static-routes: ' + rel + ' must not link /theme/home-theme.css');
+    }
+    const start = html.indexOf(HOME_THEME_START);
+    const end = html.indexOf(HOME_THEME_END);
+    if (start === -1 || end === -1 || end < start) {
+      throw new Error('generate-static-routes: ' + rel + ' is missing HOME-THEME markers');
+    }
+    const next = html.slice(0, start) + block + html.slice(end + HOME_THEME_END.length);
+    if (next !== html) fs.writeFileSync(file, next, 'utf8');
+    const written = fs.readFileSync(file, 'utf8');
+    if (HOME_THEME_MARKERS.some((m) => written.includes(m)) || !written.includes(HOME_THEME_START)) {
+      throw new Error('generate-static-routes: ' + rel + ' home theme was not inlined');
+    }
+    console.log('  ' + rel.padEnd(32) + ' -> inlined theme/home-theme.css');
+  }
 }
 
 function extractRoutes(scriptSource) {
@@ -322,7 +442,7 @@ function main() {
     const standalonePath = path.join(ROOT, 'pages', (PAGE_ALIAS[key] || key) + '.html');
     const routeBase = fs.existsSync(standalonePath) ? fs.readFileSync(standalonePath, 'utf8') : baseHtml;
     const outHtml = assertSingleH1(
-      applyServicePageH1(injectSiteNotice(buildRouteHtml(routeBase, route, faqSchemaByPage[key])), key),
+      applyServicePageH1(injectSiteNotice(buildRouteHtml(inlineHomeTheme(routeBase), route, faqSchemaByPage[key])), key),
       key
     );
 
@@ -341,6 +461,9 @@ function main() {
   if (written !== expectedCount) {
     throw new Error(`generate-static-routes: wrote ${written} files but expected ${expectedCount}`);
   }
+
+  console.log('\ngenerate-static-routes: refreshing inlined home theme on committed standalone pages');
+  refreshStandaloneHomeTheme();
 }
 
 main();

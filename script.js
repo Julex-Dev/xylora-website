@@ -140,11 +140,23 @@ const ROUTES = {
     title: 'Web Design for Penrith Small Businesses | Xylora Digital',
     desc: 'Simple websites for Penrith small businesses, from $50, quoted per project. Based in Springwood, working with Penrith online and by phone.'
   },
+  'tradie-websites': {
+    path: '/tradie-websites',
+    nav: null,
+    title: 'Tradie Websites | Blue Mountains, Penrith & Western Sydney',
+    desc: 'Tradie websites for the Blue Mountains, Penrith and Western Sydney, from $50, quoted per project. Tap-to-call, service suburbs and a quick quote form.'
+  },
+  'website-care': {
+    path: '/website-care',
+    nav: null,
+    title: 'Website Care | Blue Mountains, Penrith & Western Sydney',
+    desc: 'Website hosting and care for Blue Mountains, Penrith and Western Sydney small businesses. We move your site to our stack and look after it.'
+  },
   'new-year': {
     path: '/new-year',
     nav: null,
     title: 'New Year New Site | Websites from $50 | Xylora Digital',
-    desc: 'Start 2027 with a website that helps you get found, get booked and get chosen. Websites from $50.'
+    desc: 'Start 2027 with a small business website for the Blue Mountains and Western Sydney. Websites from $50, quoted per project, with a free quote.'
   }
 };
 
