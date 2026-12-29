@@ -60,13 +60,13 @@ const ROUTES = {
     path: '/services/marketing',
     nav: 'services',
     title: 'Marketing Services — Websites & SEO | Xylora Digital',
-    desc: 'Websites and SEO for local small businesses. A simple, mobile-friendly site and honest, steady SEO, with AI doing part of the work and our team checking it.'
+    desc: 'Websites and SEO for local small businesses. A simple mobile-friendly site and honest, steady SEO, with AI doing part of the work and our team checking it.'
   },
   'service-ai-automation': {
     path: '/services/ai-automation',
     nav: 'services',
     title: 'AI & Automation Services | Xylora Digital',
-    desc: 'An AI website assistant and Agent-Ready, with Never Miss a Lead and Time Back Automation coming soon. We say where AI does the work and where our team steps in.'
+    desc: 'An AI website assistant and Agent-Ready, with Never Miss a Lead and Time Back Automation coming soon. We say where AI works and where our team steps in.'
   },
   'service-software-apps': {
     path: '/services/software-apps',
@@ -102,7 +102,7 @@ const ROUTES = {
     path: '/newsletter',
     nav: 'newsletter',
     title: 'The Xylora Digest: Free AI Newsletter | Xylora Digital',
-    desc: 'The Xylora Digest is a free AI newsletter for Australian business leaders — weekly executive AI insights and a fortnightly curated tech wrap-up. Subscribe free.'
+    desc: 'The Xylora Digest is a free AI newsletter for Australian business leaders — weekly executive AI insights and a fortnightly curated tech wrap-up. Subscribe.'
   },
   'newsletter-archive': {
     path: '/newsletter/archive',

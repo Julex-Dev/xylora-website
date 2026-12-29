@@ -41,7 +41,7 @@ Most accounting and payment tools can send a reminder before an invoice is due a
 
 ## Where AI fits in
 
-AI can draft replies and answer common questions on your website. It can also make mistakes, so someone needs to keep an eye on it. That's how our [AI Website Assistant](/services/ai-website-assistant) works. It answers questions, qualifies enquiries, captures the lead and alerts the owner. It always tells visitors it's an AI, and we monitor the conversations.
+AI can draft replies and answer common questions on your website. It can also make mistakes, so someone needs to keep an eye on it. That's how our [AI Website Assistant](/services/ai-website-assistant) works. It answers questions, qualifies enquiries, captures the lead and alerts the owner. It always tells visitors it's an AI, and we monitor the conversations. If you want a wider look at where AI helps, and where it can go wrong, read [AI for small business in Western Sydney: five practical things to try](/blog/ai-for-small-business-western-sydney).
 
 If you want to see what slow replies might be costing you, try our [calculators](/calculators). They give an illustrative estimate from your own numbers, not a promise. You can also read more about [AI and automation at Xylora](/services/ai-automation).
 
