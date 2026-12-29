@@ -323,7 +323,7 @@ main{isolation:isolate}main:focus{outline:none}
 #pause svg{width:18px;height:18px}
 #pause .i-play,.ny-paused #pause .i-pause{display:none}.ny-paused #pause .i-play{display:inline}
 .ny-paused *,.ny-paused *:before,.ny-paused *:after{animation-play-state:paused!important}
-.ny-live .finale{position:absolute;left:0;right:0;top:7%;opacity:0;visibility:hidden;padding-bottom:0}
+.ny-live .finale{position:absolute;left:0;right:0;top:7%;opacity:0;pointer-events:none;padding-bottom:0} /* see-through, not hidden: Tab can still reach its buttons */
 .ny-live .old{display:block;position:absolute;inset:0;z-index:4}
 .ny-live .bp{display:block;position:absolute;inset:0;opacity:0;background-image:linear-gradient(rgba(94,240,190,.17) 1px,transparent 1px),linear-gradient(90deg,rgba(94,240,190,.17) 1px,transparent 1px);background-size:32px 32px;background-color:rgba(5,22,30,.72)}
 .ny-live #hand{display:block;position:absolute;left:0;top:0;width:30px;height:30px;z-index:5;opacity:0;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
@@ -349,8 +349,8 @@ main{isolation:isolate}main:focus{outline:none}
   #play svg{width:40px;height:40px;padding:10px}
   .ny-top .nav-actions .btn-p,.ny-dock .nav-actions .btn-p{visibility:hidden}
   .ny-live #win,.ny-live #hole{--side:12px;bottom:92px}
-  .ny-live #pause{left:16px;bottom:88px;font-size:.88rem;padding:0 14px 0 11px;gap:7px}
-  html:not(.ny-top) #pause{bottom:22px;left:12px}
+  .ny-live #pause{left:12px;bottom:22px;font-size:.88rem;padding:0 14px 0 11px;gap:7px}
+  .ny-top #pause{transform:translate(4px,-66px)}
   .ny-live #more{left:162px;right:auto;margin:0;bottom:22px;padding:0 14px 0 9px;gap:7px;font-size:.92rem;white-space:nowrap}
   .finale p{font-size:1.25rem;font-weight:700;margin-bottom:22px}
   .fin-cta{flex-direction:column;align-items:center;gap:6px}
@@ -374,6 +374,7 @@ html:not(.js) #try,html:not(.js) .finale .btn-g{display:none}
   .ny-dock #dock,html:not(.ny-live) #dock{transform:none;visibility:visible}
   #dock .btn{flex:1;min-height:52px;font-size:1.02rem;padding:0 12px}
   body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  html{scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))} /* focused links stop above the bar */
 }
 @media(max-width:480px){#dock{padding-right:84px}}
 
@@ -392,6 +393,11 @@ body>nav .logo{min-height:44px}
 }
 @media(max-width:520px){.links.open .l-enq{display:flex}}
 @media(max-width:420px){.nav-actions .btn-s{padding:8px 12px}}
+.fine a{display:inline-block;padding:12px 6px;margin:-12px -6px}
+.xw-root .xw-input{min-height:44px}
+footer h2,footer .footer-areas h2{color:#fff;margin:0 0 12px;font-size:1rem;font-weight:700;line-height:1.05}
+/* the footer keeps a clear column for the chat bubble until the page is wide enough to have one anyway */
+@media(min-width:761px) and (max-width:1300px){footer .wrap{padding-right:100px}}
 .xw-close,.xw-send{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
 .pick span{min-height:44px}
 
@@ -442,20 +448,21 @@ body>nav .logo{min-height:44px}
 @media(max-width:760px){.try-top{grid-template-columns:1fr}.demo{padding:0}.ph{display:none}.pc{height:min(150vw,600px)}.pick legend{float:none;width:100%;padding:0 0 10px}}
 
 /* the four looks. sizes are container units so desktop and phone share markup */
-.pv{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;padding:5cqmin 5cqw 6cqmin;overflow:hidden;animation:wipe .75s cubic-bezier(.7,0,.2,1)}
+.pv{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:5cqmin 5cqw 6cqmin;overflow:hidden;animation:wipe .75s cubic-bezier(.7,0,.2,1)}
 @keyframes wipe{from{clip-path:circle(0 at 12% 0)}to{clip-path:circle(150% at 12% 0)}}
 .pv .art{position:absolute;inset:0;width:100%;height:100%;z-index:0}
 .pv>div{position:relative;z-index:1}
 .pv-nav{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:clamp(11px,1.7cqw,17px);gap:12px}
 .pv-nav em{font-style:normal;display:flex;gap:2.4cqw;font-weight:500}
-.pv-nm{align-self:center;line-height:.95;min-width:0;font-size:min(var(--max),calc(var(--k)/var(--lw)),calc(var(--k2)/var(--ln)))}
+.pv-nm{align-self:center;text-wrap:balance;line-height:1.17;min-width:0;font-size:min(var(--max),calc(var(--k)/var(--lw)),calc(var(--k2)/var(--ln)))}
+.pv .pv-nm.acc{line-height:1.4}
 .pv-nm.brk{overflow-wrap:anywhere}
 .pv-nav .nm{min-width:0;max-width:62%;line-height:1.12;overflow-wrap:anywhere}.pv-nav em{flex:none}
 .pv-ft{display:flex;flex-direction:column;align-items:flex-start;gap:2cqw;font-size:clamp(12px,1.9cqw,19px);line-height:1.4}
 .pv-ft p{max-width:17em}.hair{transform:translateX(130px)}
 .pv-ft b{flex:none;padding:.85em 1.5em;font-weight:700}
 @container (max-aspect-ratio:1/1){.pv-nav .nm{max-width:100%}.pv{padding:7cqw}.pv-nav{font-size:3.7cqw}.pv-nav em{display:none}.pv-ft{flex-direction:column;align-items:stretch;gap:4cqw;font-size:4.3cqw;text-align:left}.pv-ft b{text-align:center}.pv-ft p{display:none}.hair{transform:none}}
-.t-plumb{background:#1736e6;color:#fff}.t-plumb .pv-nm{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;text-transform:uppercase;line-height:.84;--max:20cqw;--k:97cqw;--k2:300cqw;max-width:60%}
+.t-plumb{background:#1736e6;color:#fff}.t-plumb .pv-nm{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;text-transform:uppercase;line-height:1.07;--max:20cqw;--k:97cqw;--k2:300cqw;max-width:60%}
 .t-plumb .pv-ft b{background:#ff5a1f;color:#14060a;border-radius:4px}
 .t-cafe{background:#ffb3c7;color:#6b0f1a}.t-cafe .pv-nm{font-family:'Caprasimo',Georgia,serif;--max:14cqw;--k:72cqw;--k2:240cqw;max-width:56%}
 .t-cafe .pv-ft b{background:#6b0f1a;color:#ffdfe7;border-radius:99px}
@@ -464,8 +471,8 @@ body>nav .logo{min-height:44px}
 .t-gard{background:#0f3d2c;color:#f2f7d9}.t-gard .pv-nm{font-family:'Young Serif',Georgia,serif;letter-spacing:-.02em;--max:12cqw;--k:86cqw;--k2:280cqw;max-width:68%}
 .t-gard .pv-ft b{background:#d8f26a;color:#0f3d2c;border-radius:12px 2px 12px 2px}
 @container (max-aspect-ratio:1/1){
-  .pv .pv-nm{max-width:100%;align-self:start;margin-top:9cqh}
-  .pv .art{top:auto;bottom:0;height:66%}
+  .pv .pv-nm{max-width:100%;align-self:start;margin-top:9cqh}.pv .pv-nm.tight{margin-top:3.5cqh}
+  .pv .art{top:auto;bottom:0;height:66%}.t-plumb .art,.t-salon .art{height:60%}
   .t-plumb .pv-nm{--max:36cqw;--k:160cqw;--k2:640cqw}
   .t-cafe .pv-nm{--max:24cqw;--k:138cqw;--k2:460cqw}
   .t-salon .pv-nm{--max:25cqw;--k:148cqw;--k2:500cqw}
@@ -692,12 +699,12 @@ body>nav .logo{min-height:44px}
 <footer><div class="wrap">
   <div class="cols">
     <div><div class="logo" style="margin-bottom:12px;color:#fff">Xylora Digital</div><p>Websites, AI tools and automation for local businesses. Built with AI, checked by our team. Serving the Blue Mountains, Sydney, Western Sydney &amp; surrounds.</p></div>
-    <div><h5>Services</h5><a href="/services/marketing#websites">Websites</a><a href="/services/marketing#seo">SEO</a><a href="/services/ai-website-assistant">AI Assistant</a><a href="/services/software-apps">Apps &amp; Software</a></div>
-    <div><h5>Company</h5><a href="/#how-we-use-ai">How we use AI</a><a href="/portfolio">Work</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/blog">Blog</a><a href="/newsletter">Newsletter</a><a href="/pricing">Pricing</a><a href="/faq">FAQ</a></div>
-    <div><h5>Get in touch</h5><a href="/book" target="_blank" rel="noopener">Book a call</a><a href="mailto:hello@xyloradigital.com">hello@xyloradigital.com</a><a href="tel:0490393579">0490 393 579</a></div>
+    <div><h2>Services</h2><a href="/services/marketing#websites">Websites</a><a href="/services/marketing#seo">SEO</a><a href="/services/ai-website-assistant">AI Assistant</a><a href="/services/software-apps">Apps &amp; Software</a></div>
+    <div><h2>Company</h2><a href="/#how-we-use-ai">How we use AI</a><a href="/portfolio">Work</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/blog">Blog</a><a href="/newsletter">Newsletter</a><a href="/pricing">Pricing</a><a href="/faq">FAQ</a></div>
+    <div><h2>Get in touch</h2><a href="/book" target="_blank" rel="noopener">Book a call</a><a href="mailto:hello@xyloradigital.com">hello@xyloradigital.com</a><a href="tel:0490393579">0490 393 579</a></div>
   </div>
   <div class="footer-areas">
-    <h5>Services and areas</h5>
+    <h2>Services and areas</h2>
     <nav class="footer-areas-nav" aria-label="Services and areas">
       <a href="/services/marketing">Websites &amp; SEO</a>
       <a href="/services/ai-automation">AI &amp; automation</a>
@@ -727,6 +734,11 @@ document.documentElement.classList.add('js');
     if (open && document.activeElement && document.activeElement !== burger) document.activeElement.blur();
     if (refocus) burger.focus();
   }
+  // on phones the panel sits right after the Menu button, so Tab goes from the button to its first link
+  var narrow = matchMedia('(max-width:860px)'), acts = burger.parentNode;
+  function place() { if (narrow.matches) acts.after(links); else { menu(false); acts.before(links); } }
+  place(); if (narrow.addEventListener) narrow.addEventListener('change', place);
+  links.addEventListener('focusout', function (e) { if (e.relatedTarget && e.relatedTarget !== burger && !links.contains(e.relatedTarget)) menu(false); });
   burger.addEventListener('click', function () { menu(!links.classList.contains('open')); });
   links.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { menu(false); }); });
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && links.classList.contains('open')) menu(false, true); });

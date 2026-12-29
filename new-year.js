@@ -560,7 +560,7 @@
         hand.style.transform = 'translate(' + (nb.left - vb.left - 7 + (nb.width + 14) * dd) + 'px,' + (nb.top - vb.top - 7 + (nb.height + 14) * dd) + 'px)';
       }
       var go = seg(p, .855, .9); nw.style.opacity = 1 - go; nw.style.transform = 'translateY(' + -go * 60 + 'px)';
-      var f = out3(seg(p, .89, .945)); fin.style.opacity = f; fin.style.visibility = f > .01 ? 'visible' : 'hidden'; fin.style.transform = 'translateY(' + (1 - f) * 50 + 'px)';
+      var f = out3(seg(p, .89, .945)); fin.style.opacity = f; fin.style.pointerEvents = f > .5 ? 'auto' : 'none'; fin.style.transform = 'translateY(' + (1 - f) * 50 + 'px)';
     }
     // sunrise at the top, back to midnight for the old site, then sunrise again
     function tOf(raw) { var p = clamp((raw - PRO) / (1 - PRO)); if (raw < PRO) return 1 - io3(seg(raw, .012, PRO * .92)); return lerp(0, .4, seg(p, .3, .62)) + .6 * io3(seg(p, .62, .9)); }
@@ -613,7 +613,7 @@
       var back; try { back = sessionStorage.getItem('ny-back'); sessionStorage.removeItem('ny-back'); } catch (x) {}
       var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
       if (!back || !(e.persisted || (nav && nav.type === 'back_forward'))) return;
-      var land = function () { size(); scrollTo({ top: M.y0 + M.len, behavior: 'instant' }); cur = 1; dirty = true; };
+      var land = function () { size(); scrollTo({ top: M.y0 + M.len, behavior: 'instant' }); cur = 1; dirty = true; fin.querySelector('a[href="/book"]').focus({ preventScroll: true }); };
       land(); requestAnimationFrame(function () { requestAnimationFrame(land); });
     });
     size(); cur = target(); paint(cur); dirty = false; requestAnimationFrame(frame);
@@ -658,22 +658,29 @@
     var t = biz.value.trim(), n = t || LOOK[look].n, lw = Math.max.apply(null, n.split(/\s+/).map(function (w) { return w.length; }));
     ['pc', 'ph'].forEach(function (id) {
       var v = $(id).lastChild; [].forEach.call(v.querySelectorAll('.nm'), function (e) { e.textContent = n; });
-      v.style.setProperty('--lw', Math.max(4, lw)); v.style.setProperty('--ln', Math.max(8, n.length));
+      v.querySelector('.pv-nm').classList.toggle('acc', /[\u0300-\u036f]/.test(n.normalize('NFD'))); v.style.setProperty('--lw', Math.max(4, lw)); v.style.setProperty('--ln', Math.max(8, n.length));
     });
     [].forEach.call(document.querySelectorAll('[data-biz]'), function (e) { e.textContent = t || 'Your business'; });
     $('countn').textContent = biz.value.length; $('count').classList.toggle('full', biz.value.length >= biz.maxLength);
     fit();
   }
-  // Shrink the big name until its longest word fits the width and all its lines fit the height.
+  // Shrink the big name until its longest word fits the width, and all its lines fit above the text
+  // below and clear of the picture. EDGE is where each picture starts, in its own 1000 x 600 units:
+  // its left edge on the wide layout, its top edge on the phone layout.
   // Only a word that still can't fit at a small size is allowed to break.
+  var EDGE = { plumb: [555, 0], cafe: [535, 100], salon: [530, 0], gard: [540, 85] };
   function fit() {
     ['pc', 'ph'].forEach(function (id) {
       var box = $(id), v = box.lastChild; if (!v || !box.offsetWidth) return;
-      var e = v.querySelector('.pv-nm'), nav = v.querySelector('.pv-nav'), ft = v.querySelector('.pv-ft');
-      e.classList.remove('brk'); e.style.fontSize = '';
-      var px = parseFloat(getComputedStyle(e).fontSize), top = nav.offsetTop + nav.offsetHeight + 10 + (parseFloat(getComputedStyle(e).marginTop) || 0), min = Math.max(15, box.offsetWidth * .055);
-      var over = function () { return e.scrollWidth > e.clientWidth + 1 || e.offsetHeight > ft.offsetTop - top - 10; };
-      for (var i = 0; i < 40 && over(); i++) { if (px <= min && !e.classList.contains('brk')) e.classList.add('brk'); px *= .95; e.style.fontSize = px + 'px'; }
+      var e = v.querySelector('.pv-nm'), nav = v.querySelector('.pv-nav'), ft = v.querySelector('.pv-ft'), w = v.offsetWidth, h = v.offsetHeight, tall = h >= w;
+      e.classList.remove('brk', 'tight'); e.style.fontSize = e.style.maxWidth = '';
+      var ah = parseFloat(getComputedStyle(v.querySelector('.art')).height), k = Math.max(w / 1000, ah / 600), gap = w * .025;
+      var floor = tall ? h - 600 * k + EDGE[look][1] * k - gap : h - parseFloat(getComputedStyle(v).paddingBottom) - ft.offsetHeight - h * .04;
+      if (!tall) e.style.maxWidth = Math.min(parseFloat(getComputedStyle(e).maxWidth) / 100 * (nav.offsetWidth), w - (1000 - EDGE[look][0]) * k - e.offsetLeft - gap) + 'px';
+      var px = parseFloat(getComputedStyle(e).fontSize), min = Math.max(13, w * .055);
+      var over = function () { return e.scrollWidth > e.clientWidth + 1 || e.offsetHeight > floor - (nav.offsetTop + nav.offsetHeight + (tall ? parseFloat(getComputedStyle(e).marginTop) : h * .03)); };
+      if (tall && over()) e.classList.add('tight');
+      for (var i = 0; i < 50 && over(); i++) { if (px <= min) e.classList.add('brk'); px *= .96; e.style.fontSize = px + 'px'; }
     });
   }
   function show(k) { look = k; render($('pc')); render($('ph')); name(); }
