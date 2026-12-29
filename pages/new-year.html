@@ -223,7 +223,8 @@
 .deal li+li{display:flex;align-items:center;gap:9px}
 .deal svg{width:22px;height:22px;flex:none;color:var(--wattle);filter:drop-shadow(0 1px 3px rgba(12,12,48,.5))}
 .ends{margin-top:12px}
-@media(max-width:760px){.intro-row{flex-direction:column;align-items:flex-start}.deal{flex-direction:column;align-items:flex-start;gap:9px;margin-top:14px}}
+.sm{display:none}
+@media(max-width:760px){.lg{display:none}.sm{display:inline}}
 #play,#more,#cap{display:none}
 
 /* browser window */
@@ -285,9 +286,6 @@
 #play path,#more path{animation:drop 1.5s ease-in-out infinite}
 @keyframes drop{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
 /* keep clear of the chat bubble */
-@media(max-width:760px){.ny-live #play{bottom:100px}}
-@media(max-width:760px) and (max-height:600px){.ny-live .ends,.ny-live .deal li+li{display:none}}
-@media(max-width:760px) and (max-height:740px){.ny-live .intro{padding-top:22px}.ny-live #play{left:12px;transform:none;bottom:16px;max-width:calc(100% - 104px);font-size:.95rem;padding:9px 18px 9px 9px;gap:10px}}
 .ny-live #cap{display:block;position:absolute;z-index:4;left:0;right:0;top:0;height:76px;pointer-events:none}
 #cap span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 14px;font:800 clamp(1.4rem,2.9vw,2.3rem)/1.05 'Bricolage Grotesque','Bricolage Grotesque Fallback',sans-serif;letter-spacing:-.025em;color:#fff;opacity:0}
 .ny-live #more{display:flex;position:absolute;z-index:4;left:0;right:0;bottom:0;height:54px;align-items:center;justify-content:center;gap:10px;font-weight:700;color:#fff;pointer-events:none;opacity:0}
@@ -307,6 +305,21 @@
 .n-btn-w,.n-cards-w{min-width:0}
 .n-btn{display:block}
 
+/* phones: headline, price, one button, then room for the view. The bonuses have their own section below */
+@media(max-width:760px){
+  .intro-row{flex-direction:column;align-items:flex-start;gap:24px}
+  .intro h1{font-size:clamp(3.4rem,16.5vw,5rem);margin-bottom:.3em}
+  .intro-row>div>p:first-child,.deal li+li{display:none}
+  .deal{margin-top:0;font-size:1.12rem}
+  .ends{margin-top:12px;font-weight:700}
+  .ny-live .intro{padding-top:clamp(22px,5vh,44px)}
+  .ny-live #play{left:16px;transform:none;bottom:20px;max-width:none;font-size:1rem;padding:7px 20px 7px 7px;gap:12px;white-space:nowrap;box-shadow:0 8px 26px rgba(5,8,30,.4)}
+  #play svg{width:40px;height:40px;padding:10px}
+  .ny-top .nav-actions .btn-p{display:none}
+  .finale p{font-size:1.25rem;font-weight:700;margin-bottom:22px}
+  .fin-cta{flex-direction:column;align-items:center;gap:6px}
+  .finale .btn-g{background:none;border:0;padding:12px 16px;text-decoration:underline;text-underline-offset:5px;text-shadow:0 1px 3px rgba(12,12,48,.6),0 0 18px rgba(12,12,48,.7)}
+}
 @media(max-height:520px){.ny-live .intro{padding-top:18px}.ny-live .intro .btn,.ny-live .ends,.ny-live .deal li+li{display:none}.ny-live .deal{margin-top:8px}.ny-live #play{bottom:16px}.ny-live .finale{top:5%}.ny-live .finale h2{font-size:2.3rem}.ny-live .finale p{font-size:1rem;margin-bottom:12px}.ny-live .finale .btn{padding:12px 22px;font-size:.95rem}.ny-live .finale .xhn-note{display:none}}
 html:not(.js) #try,html:not(.js) .finale .btn-g{display:none}
 
@@ -457,13 +470,13 @@ html:not(.js) #try,html:not(.js) .finale .btn-g{display:none}
         <div>
           <p>Start 2027 with a website that helps you get found, get booked and get chosen.</p>
           <ul class="deal"><li>Websites from $50</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.500l5.500 5.500L20 6.500"/></svg>Free Google Business Profile tune-up</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.500l5.500 5.500L20 6.500"/></svg>Early access to Time Back</li></ul>
-          <p class="ends">Both bonuses end 18 February.</p>
+          <p class="ends"><span class="lg">Both bonuses end 18 February.</span><span class="sm">Plus two bonuses until 18 February</span></p>
         </div>
         <a class="btn btn-p btn-s" href="/book">Book your free call</a>
       </div>
     </div>
     <p class="sr">Animation: a dated website for a made-up electrician, Wattlebright, falls apart and is rebuilt as a modern one as the sun rises.</p>
-    <button id="play" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17M5 13l7 7 7-7"/></svg><span>Scroll down to see an old website become a new one</span></button>
+    <button id="play" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17M5 13l7 7 7-7"/></svg><span class="lg">Scroll down to see an old website become a new one</span><span class="sm">Scroll to see a site rebuilt</span></button>
     <div id="cap" aria-hidden="true"><span>Say this is your website today.</span><span>Out it goes.</span><span>We plan a new one.</span><span>Then we build it.</span></div>
     <div id="more" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v17M5 13l7 7 7-7"/></svg>Keep scrolling</div>
     <div id="win" aria-hidden="true">
@@ -506,7 +519,7 @@ html:not(.js) #try,html:not(.js) .finale .btn-g{display:none}
     </div>
     <div class="finale" id="finale">
       <h2>Now picture your name on it.</h2>
-      <p>That was a sample for a made-up business. Yours starts from $50, with two bonuses if you enquire by 18 February.</p>
+      <p><span class="lg">That was a sample for a made-up business. Yours starts from $50, with two bonuses if you enquire by 18 February.</span><span class="sm">Yours starts from $50.</span></p>
       <div class="fin-cta"><a class="btn btn-p" href="/book">Book your free call</a><a class="btn btn-g" href="#try">Try your business name</a></div>
     </div>
   </div>
