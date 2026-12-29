@@ -383,10 +383,10 @@
   var base = [1], R0 = function () { return Math.min(W, H) * .085; };
 
   // change the view; the sample headline follows
-  var LINE = { mountains: 'mountains.', west: 'west.', sydney: 'city.' }, onPlace = function () {};
+  var onPlace = function () {};
   function go(n, now) {
     if (n === place) return;
-    from = place; place = n; swAt = now; words[words.length - 1].textContent = LINE[n];
+    from = place; place = n; swAt = now;
     var b = document.querySelector('#views input[value=' + n + ']'); if (b) b.checked = true;
     onPlace();
   }
@@ -419,6 +419,44 @@
     });
     var picked = false;
     $('views').addEventListener('click', function () { picked = true; });
+
+    /* The drone flight (new-year-3d.js) takes over from the 2D scene once it has loaded.
+       At the top of the page it flies itself; during the rebuild the scroll flies it. */
+    var fly = null, HOLD = { mountains: .012, west: .385, sydney: .8 }, hold3d = /[?&]fly=hold\b/.test(location.search);
+    function takeOff() {
+      if (!window.NY3D) return;
+      var c3 = document.createElement('canvas'); c3.id = 'sky3'; c3.setAttribute('aria-hidden', 'true');
+      var g3 = null; try { g3 = window.NY3D(c3, W < 760); } catch (e) { console.warn(e); }
+      if (!g3) return;
+      cv.parentNode.insertBefore(c3, cv.nextSibling);
+      var s = HOLD[place], v = 0, veil = 0, was = 0, born = 0, scale = 1, slow = 0, n = 0, ms = 0, clock = 0;
+      var quit = function () { fly = null; c3.remove(); };
+      fly = { frame: function (raw, t, now) {
+        var dt = was ? Math.min(.1, (now - was) / 1000) : .016, gap = now - was; was = now; clock += dt; if (!born) born = now;
+        // match sharpness to what the device can keep up with; give up gracefully if it can't
+        if (gap < 1500) { ms += gap; if (++n === 45 || ms > 3000) { var avg = ms / n; n = ms = 0; if (!hold3d) {
+          if (avg > 140) { quit(); return false; }
+          if (avg > 25) { if (scale > .5) scale = Math.max(.5, scale * (avg > 45 ? .65 : .82)); else if (avg > 55 && ++slow > 1) { quit(); return false; } }
+        } } }
+        var q = seg(raw, 0, PRO), p = clamp((raw - PRO) / (1 - PRO)), goal;
+        if (q < .55) {
+          if (picked) { goal = HOLD[place] + .016 + .016 * Math.sin(clock * .16); v = 0; s += (goal - s) * (1 - Math.exp(-dt * 1.5)); }
+          else { v += (1 / 48 - v) * dt; s += v * dt; if (s >= 1) { s = 0; veil = 1; } }
+        } else { goal = lerp(.02, .795, seg(p, .2, .97)) + .006 * Math.sin(clock * .2) * seg(p, .9, 1); s += (goal - s) * (1 - Math.exp(-dt * 3.2)); v = 0; }
+        veil = s > .955 ? Math.max(veil, seg(s, .955, 1)) : Math.max(0, veil - dt * .8);
+        var a = seg(s, .26, .37), b = seg(s, .64, .78), pal = [];
+        for (var i = 0; i < 6; i++) pal.push(blend(blend(mixIn(KEYS.mountains, i, t), mixIn(KEYS.west, i, t), a), mixIn(KEYS.sydney, i, t), b));
+        var here = s < .32 ? 'mountains' : s < .69 ? 'west' : 'sydney';
+        if (!picked && here !== place) { place = from = here; document.querySelector('#views input[value=' + here + ']').checked = true; }
+        var d = Math.min(devicePixelRatio || 1, 1.6, Math.sqrt(2.4e6 / (W * H))) * scale;
+        if (!g3.render({ s: s, t: t, time: clock, mx: mouse.sx, my: mouse.on ? mouse.y - .5 : 0, pal: pal, w: Math.round(W * d), h: Math.round(H * d), veil: veil })) { quit(); return false; }
+        c3.style.opacity = 1; return now - born > 1300;
+      } };
+    }
+    if (!(navigator.connection && navigator.connection.saveData)) {
+      var fetch3 = function () { var e = document.createElement('script'); e.src = '/new-year-3d.js'; e.onload = function () { setTimeout(takeOff, 60); }; document.body.appendChild(e); };
+      if (document.readyState === 'complete') setTimeout(fetch3, 250); else addEventListener('load', function () { setTimeout(fetch3, 250); });
+    }
     $('views').addEventListener('change', function (e) { picked = true; go(e.target.value, performance.now()); });
     var cur = -1, dirty = true, seen = true, last = 0;
     function target() {
@@ -481,8 +519,9 @@
       mouse.sx += ((mouse.on ? mouse.x - .5 : 0) - mouse.sx) * .06;
       if (dirty || was !== cur) { paint(cur); dirty = false; }
       // drift between the three views at the top of the page until the visitor picks one
-      if (!picked && cur < .015 && now - swAt > 7500) { if (swAt < 0) swAt = now; else { go(PLACES[(PLACES.indexOf(place) + 1) % 3], now); swAt = now; } }
+      if (!fly && !picked && cur < .015 && now - swAt > 7500) { if (swAt < 0) swAt = now; else { go(PLACES[(PLACES.indexOf(place) + 1) % 3], now); swAt = now; } }
       morph = clamp((now - swAt) / SW); if (from === place) morph = 1;
+      if (fly && fly.frame(cur, tOf(cur), now)) return;
       draw(tOf(cur), now);
     }
     new ResizeObserver(function () { size(); dirty = true; }).observe(stage);
