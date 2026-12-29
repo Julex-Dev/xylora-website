@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-AU" data-no-holiday-popup>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,13 +12,18 @@
 <meta property="og:title" content="New Year New Site | Websites from $50 | Xylora Digital">
 <meta property="og:description" content="Start 2027 with a small business website for the Blue Mountains and Western Sydney. Websites from $50, quoted per project, with a free quote.">
 <meta property="og:url" content="https://xyloradigital.com/new-year">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://xyloradigital.com/images/new-year-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://xyloradigital.com/images/new-year-og.jpg">
 <meta name="twitter:title" content="New Year New Site | Websites from $50 | Xylora Digital">
 <meta name="twitter:description" content="Start 2027 with a small business website for the Blue Mountains and Western Sydney. Websites from $50, quoted per project, with a free quote.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap" media="print" onload="this.media='all'">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -194,6 +199,209 @@
 }
 </script>
 <!-- INLINE:theme/home-theme.css -->
+<style>
+/* ---------- New Year page. Scene and interactions live in /new-year.js ----------
+   Everything here reads as a normal static page. The pinned scroll scene only
+   switches on when new-year.js adds .ny-live (not for reduced motion or no JS). */
+:root{--wattle:#FFC531;--night:#0A1030}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#scene{padding:0;background:linear-gradient(#0a1030,#33407f 45%,#d9808a 68%,#0D0F0E 92%)}
+#stage{position:relative;overflow:hidden}
+#sky{position:absolute;inset:0;width:100%;height:100%}
+.intro{position:relative;z-index:3;max-width:1320px;margin:0 auto;padding:clamp(28px,6vh,64px) 22px clamp(22px,4vh,40px)}
+.intro h1{font-size:clamp(3.3rem,9.1vw,8.6rem);line-height:.92;letter-spacing:-.045em;margin:0 0 .22em}
+.intro-row{display:flex;gap:20px 40px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.intro p{font-size:clamp(1.06rem,1.5vw,1.3rem);line-height:1.5;color:#e3e8f6;max-width:34em}
+.cue{display:none;align-items:center;gap:12px;font-weight:700;color:#fff}
+.cue i{width:26px;height:42px;border:2px solid rgba(255,255,255,.75);border-radius:14px;position:relative}
+.cue i:after{content:"";position:absolute;left:50%;top:7px;width:4px;height:9px;margin-left:-2px;border-radius:2px;background:var(--wattle);animation:cue 1.8s ease-in-out infinite}
+@keyframes cue{60%,100%{transform:translateY(15px);opacity:0}}
+
+/* browser window */
+#win{position:relative;z-index:2;max-width:1180px;margin:0 auto 40px;height:640px;border-radius:14px;color:#fff}
+.bar{position:absolute;left:0;right:0;top:0;height:44px;background:#e6e8ee;border-radius:14px 14px 0 0;display:flex;align-items:center;gap:14px;padding:0 16px;color:#454b5c;font-size:.86rem;z-index:6;overflow:hidden}
+.bar svg{width:16px;height:16px;flex:none}
+.url{flex:1;min-width:0;background:#fff;border-radius:99px;height:28px;display:flex;align-items:center;gap:8px;padding:0 14px;white-space:nowrap;overflow:hidden}
+.url b{font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.url .bad{color:#b3261e;font-weight:700}
+.url svg{width:12px;height:12px;color:#00805a}
+.sample{flex:none;font-weight:700}
+.view{position:absolute;inset:44px 0 0;container-type:size}
+.old,.bp,#hand{display:none}
+
+/* the new sample site */
+.new{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;padding:clamp(16px,3.2cqw,44px) clamp(16px,4cqw,60px);max-width:1500px;margin:0 auto}
+.nb{position:relative}
+.n-nav{display:flex;align-items:center;justify-content:space-between;gap:20px;font-weight:500}
+.n-logo{display:flex;align-items:center;gap:10px;font:400 clamp(1rem,1.7cqw,1.5rem)/1 'Dela Gothic One','Bricolage Grotesque',sans-serif}
+.n-logo svg{width:1.7em;height:1.7em}
+.n-links{display:flex;gap:28px}
+.n-call{border:2px solid #fff;border-radius:8px;padding:8px 16px;font-weight:700}
+.n-head{align-self:center;max-width:min(100%,15.4em);font:400 clamp(2.1rem,min(6.6cqw,12.5cqh),6.6rem)/1.02 'Dela Gothic One','Bricolage Grotesque',sans-serif;letter-spacing:-.02em;margin-bottom:6cqh}
+.n-head .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.12em;margin-bottom:-.12em}
+.n-head .w>span{display:inline-block}
+.n-foot{display:grid;grid-template-columns:auto 1fr;gap:clamp(14px,3cqw,48px);align-items:end}
+.n-btn{background:var(--wattle);color:#1a1440;font-weight:700;font-size:clamp(1rem,1.4cqw,1.25rem);padding:1.05em 1.7em;border-radius:10px;white-space:nowrap}
+.n-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:0;background:rgba(10,14,44,.62);border-radius:12px;perspective:900px}
+.n-card{padding:18px 20px;font-weight:700;font-size:clamp(.92rem,1.2cqw,1.1rem);line-height:1.25;display:flex;gap:12px;align-items:center}
+.n-card svg{width:30px;height:30px;color:var(--wattle);flex:none}
+.n-card+.n-card{border-left:1px solid rgba(255,255,255,.16)}
+@container (max-width:760px){
+  .n-links{display:none}
+  .n-head{align-self:start;margin-top:4.5cqh;font-size:clamp(2.1rem,min(12.6cqw,9cqh),4.6rem)}
+  .n-foot{grid-template-columns:1fr}
+  .n-btn{text-align:center}
+  .n-card{flex-direction:column;align-items:flex-start;gap:8px;padding:13px 12px;font-size:.86rem}
+}
+
+.finale{position:relative;z-index:5;text-align:center;padding:10px 22px 90px;max-width:1100px;margin:0 auto}
+.finale h2{font-size:clamp(2.7rem,7.4vw,6.8rem);line-height:.96;letter-spacing:-.04em;margin-bottom:.24em;text-wrap:balance;color:#fff}
+.finale p{font-size:clamp(1.08rem,1.6vw,1.35rem);max-width:32em;margin:0 auto 26px;color:#fff;font-weight:500}
+.fin-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.finale .btn,.close .btn{font-size:1.08rem;padding:17px 30px}
+.finale .btn-g{background:rgba(9,13,40,.62);border-color:rgba(255,255,255,.55);color:#fff}
+.finale .xhn-note{background:#1b1a2e;color:#fff}
+.finale .xhn-note-slot{text-align:center}
+
+/* live, pinned version */
+.ny-live #scene{height:620vh;background:#0a1030;overflow:visible}
+.ny-live main{overflow:visible}
+.ny-live #stage{--top:calc(68px + var(--site-notice-h,0px));position:sticky;top:var(--top);height:calc(100vh - var(--top));height:calc(100svh - var(--top))}
+.ny-live .intro{position:absolute;left:0;right:0;top:0;will-change:transform,opacity}
+.ny-live .cue{display:flex}
+.ny-live #win{position:absolute;margin:0;max-width:none;height:auto;box-shadow:0 0 0 220vmax rgba(8,10,20,var(--dim,.3))}
+.ny-live .finale{position:absolute;left:0;right:0;top:7%;opacity:0;visibility:hidden;padding-bottom:0}
+.ny-live .old{display:block;position:absolute;inset:0;z-index:4}
+.ny-live .bp{display:block;position:absolute;inset:0;opacity:0;background-image:linear-gradient(rgba(94,240,190,.17) 1px,transparent 1px),linear-gradient(90deg,rgba(94,240,190,.17) 1px,transparent 1px);background-size:32px 32px;background-color:rgba(5,22,30,.72)}
+.ny-live #hand{display:block;position:absolute;left:0;top:0;width:30px;height:30px;z-index:5;opacity:0;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
+.ny-live .nb:before{content:"";position:absolute;inset:-7px;border:2px dashed #5ef0be;border-radius:6px;opacity:var(--o,0);clip-path:inset(0 calc(100% - var(--d,0)*100%) calc(100% - var(--d,0)*100%) 0);pointer-events:none}
+.ny-live .nb>.c{opacity:var(--f,0)}
+.nb>.c{display:contents}
+.ny-live .n-nav>.c{display:flex;flex:1;align-items:center;justify-content:space-between;gap:20px;transform:translateY(calc((1 - var(--f,0))*-26px))}
+.ny-live .n-head>.c{display:block;opacity:1}
+.ny-live .n-btn-w>.c{display:block;transform:scale(calc(.6 + .4*var(--f,0)))}
+.ny-live .n-cards-w>.c{display:block;opacity:1}
+.n-btn-w,.n-cards-w{min-width:0}
+.n-btn{display:block}
+
+@media(max-height:520px){.ny-live .finale{top:5%}.ny-live .finale h2{font-size:2.3rem}.ny-live .finale p{font-size:1rem;margin-bottom:12px}.ny-live .finale .btn{padding:12px 22px;font-size:.95rem}.ny-live .finale .xhn-note{display:none}}
+html:not(.js) #try,html:not(.js) .finale .btn-g{display:none}
+
+/* the old site: deliberately awful */
+.old{color:#000;font-family:'Times New Roman',Times,serif;font-size:16px;line-height:1.3}
+.tile-o{position:absolute;background:#d8d2ae;outline:1px solid #d8d2ae}
+.op,.tile-o{will-change:transform}
+.op{position:absolute}
+.o-ban{left:0;right:0;top:0;height:17%;background:linear-gradient(#0000a8,#4a7bd0);color:#ff0;font:bold clamp(20px,4.4cqw,46px)/1 'Comic Sans MS','Comic Sans','Comic Neue',cursive;display:flex;align-items:center;justify-content:center;text-align:center;text-shadow:2px 2px 0 #000;border:4px outset #99b}
+.o-side{left:1.5%;top:20%;width:21%;background:#c0c0c0;border:3px outset #eee;padding:8px;color:#00e;text-decoration:underline;font-size:clamp(12px,1.6cqw,18px);line-height:1.8}
+.o-wel{left:25%;right:22%;top:20%;text-align:center;color:#c00;font-weight:bold;font-size:clamp(17px,3cqw,34px);line-height:1.1}
+.o-txt{left:25%;right:22%;top:33%;font-size:clamp(12px,1.6cqw,18px);background:#fff;border:2px inset #aaa;padding:10px}
+.o-bulb{right:5%;top:20%;width:12%}
+.o-con{left:25%;right:22%;top:60%;background:repeating-linear-gradient(45deg,#000 0 16px,#fc0 16px 32px);padding:10px}
+.o-con b{display:block;background:#fff;text-align:center;padding:5px;font-size:clamp(12px,1.7cqw,19px)}
+.o-hit{right:2%;top:58%;width:18%;text-align:center;font-size:clamp(10px,1.2cqw,14px)}
+.o-hit b{display:block;background:#000;color:#0f0;font:bold clamp(14px,2.2cqw,26px)/1.4 'Courier New',monospace;letter-spacing:.12em;border:3px inset #888}
+.o-ie{left:1.5%;top:66%;width:21%;font-size:clamp(10px,1.2cqw,14px);text-align:center;background:#ffc;border:1px solid #000;padding:6px}
+.o-ft{left:0;right:0;bottom:3%;text-align:center;font-size:clamp(11px,1.3cqw,15px)}
+@container (max-width:760px){
+  .o-side{width:30%}.o-wel{left:35%;right:3%}.o-txt{left:35%;right:3%;top:32%}.o-bulb{right:auto;left:8%;top:51%;width:15%}.o-con{left:35%;right:3%;top:66%}.o-hit{width:44%;right:28%;top:80%}.o-ie{top:69%;width:30%}.o-ft{display:none}
+}
+
+/* ---------- try it ---------- */
+#try{padding-top:clamp(80px,11vw,150px)}
+#try h2,#offer h2{font-size:clamp(2.3rem,5.6vw,4.8rem);letter-spacing:-.035em;line-height:.98;max-width:13em;text-wrap:balance}
+.try-top{display:grid;grid-template-columns:1.25fr 1fr;gap:26px 60px;align-items:end;margin-bottom:34px}
+.field label{display:block;font-weight:700;margin-bottom:8px;color:#fff}
+.field input{width:100%;font:700 1.35rem/1.2 'Bricolage Grotesque','DM Sans',sans-serif;color:#0D0F0E;background:#fff;border:0;border-radius:12px;padding:17px 18px}
+.field input:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:0;border:0;padding:0;min-width:0;margin-bottom:22px}
+.pick legend{float:left;font-weight:700;padding:10px 10px 10px 0;color:#fff}
+.pick label{cursor:pointer;position:relative}
+.pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.pick span{display:block;padding:10px 18px;border-radius:99px;border:1px solid rgba(255,255,255,.28);font-weight:700}
+.pick input:checked+span{background:#fff;color:#0D0F0E;border-color:#fff}
+.pick input:focus-visible+span{outline:3px solid var(--green);outline-offset:3px}
+.demo{position:relative;padding:0 7% 60px 0}
+.pc{height:clamp(420px,52vw,640px);border-radius:16px;overflow:hidden;position:relative;container-type:size;background:#1d2521}
+.ph{position:absolute;right:0;bottom:0;width:clamp(170px,20%,236px);aspect-ratio:9/18.6;border-radius:30px;border:7px solid #050606;overflow:hidden;container-type:size;box-shadow:0 26px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.18);background:#1d2521}
+.try-note{color:var(--mute);margin-top:18px;max-width:46em}
+@media(max-width:760px){.try-top{grid-template-columns:1fr}.demo{padding:0}.ph{display:none}.pc{height:min(150vw,600px)}.pick legend{float:none;width:100%;padding:0 0 10px}}
+
+/* the four looks. sizes are container units so desktop and phone share markup */
+.pv{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;padding:5cqmin 5cqw 6cqmin;overflow:hidden;animation:wipe .75s cubic-bezier(.7,0,.2,1)}
+@keyframes wipe{from{clip-path:circle(0 at 12% 0)}to{clip-path:circle(150% at 12% 0)}}
+.pv .art{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.pv>div{position:relative;z-index:1}
+.pv-nav{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:clamp(11px,1.7cqw,17px);gap:12px}
+.pv-nav em{font-style:normal;display:flex;gap:2.4cqw;font-weight:500}
+.pv-nm{align-self:center;line-height:.95;overflow-wrap:anywhere;font-size:min(var(--max),calc(var(--k)/var(--lw)),calc(var(--k2)/var(--ln)))}
+.pv-ft{display:flex;flex-direction:column;align-items:flex-start;gap:2cqw;font-size:clamp(12px,1.9cqw,19px);line-height:1.4}
+.pv-ft p{max-width:17em}.hair{transform:translateX(130px)}
+.pv-ft b{flex:none;padding:.85em 1.5em;font-weight:700}
+@container (max-aspect-ratio:1/1){.pv{padding:7cqw}.pv-nav{font-size:3.7cqw}.pv-nav em{display:none}.pv-ft{flex-direction:column;align-items:stretch;gap:4cqw;font-size:4.3cqw;text-align:left}.pv-ft b{text-align:center}.pv-ft p{display:none}.hair{transform:none}}
+.t-plumb{background:#1736e6;color:#fff}.t-plumb .pv-nm{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;text-transform:uppercase;line-height:.84;--max:20cqw;--k:97cqw;--k2:300cqw;max-width:60%}
+.t-plumb .pv-ft b{background:#ff5a1f;color:#14060a;border-radius:4px}
+.t-cafe{background:#ffb3c7;color:#6b0f1a}.t-cafe .pv-nm{font-family:'Caprasimo',Georgia,serif;--max:14cqw;--k:72cqw;--k2:240cqw;max-width:56%}
+.t-cafe .pv-ft b{background:#6b0f1a;color:#ffdfe7;border-radius:99px}
+.t-salon{background:#e7e4f2;color:#2b1238}.t-salon .pv-nm{font-family:'Bodoni Moda',Didot,serif;font-weight:500;letter-spacing:-.03em;--max:12.5cqw;--k:84cqw;--k2:270cqw;max-width:62%}
+.t-salon .pv-ft b{border:1.5px solid #2b1238;background:#e7e4f2}
+.t-gard{background:#0f3d2c;color:#f2f7d9}.t-gard .pv-nm{font-family:'Young Serif',Georgia,serif;letter-spacing:-.02em;--max:12cqw;--k:86cqw;--k2:280cqw;max-width:68%}
+.t-gard .pv-ft b{background:#d8f26a;color:#0f3d2c;border-radius:12px 2px 12px 2px}
+@container (max-aspect-ratio:1/1){
+  .pv .pv-nm{max-width:100%;align-self:start;margin-top:9cqh}
+  .pv .art{top:auto;bottom:0;height:66%}
+  .t-plumb .pv-nm{--max:36cqw;--k:160cqw;--k2:640cqw}
+  .t-cafe .pv-nm{--max:24cqw;--k:138cqw;--k2:460cqw}
+  .t-salon .pv-nm{--max:25cqw;--k:148cqw;--k2:500cqw}
+  .t-gard .pv-nm{--max:23cqw;--k:138cqw;--k2:460cqw}
+}
+.flow{stroke-dasharray:26 34;animation:flow 1.6s linear infinite}@keyframes flow{to{stroke-dashoffset:-60}}
+.steam{animation:steam 3.6s ease-in-out infinite;transform-origin:50% 100%}.steam:nth-of-type(2){animation-delay:-1.4s}@keyframes steam{50%{transform:translateY(-10px) skewX(7deg);opacity:.45}}
+.sway{animation:sway 7s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}.sway:nth-child(even){animation-delay:-3s}@keyframes sway{50%{transform:rotate(3.5deg)}}
+
+/* ---------- offer ---------- */
+#offer{background:var(--bg2);padding-bottom:clamp(80px,10vw,130px)}
+.price{display:grid;grid-template-columns:auto 1fr;gap:10px 56px;align-items:end}
+.fifty{font-family:'Bricolage Grotesque','Bricolage Grotesque Fallback',sans-serif;font-weight:800;line-height:.76;letter-spacing:-.07em;font-size:clamp(9rem,26vw,23.5rem);padding:.06em .07em .06em 0;color:transparent;-webkit-background-clip:text;background-clip:text;background-size:100% 100%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='none'%3E%3Cpath d='M0 38l9-3 7 1 5-5h10l3 6 9-1 6-6 12 1 4 6 9 1 6-4 12 2 8-3v27H0z' fill='%23536bb8'/%3E%3Cpath d='M0 46l12-4 11 3 8-5 14 1 6 6 13-3 11 2 9-5 16 4v15H0z' fill='%23324a94'/%3E%3Cpath d='M0 53l16-4 17 4 14-5 17 5 18-4 18 3v8H0z' fill='%23263a7c'/%3E%3C/svg%3E"),radial-gradient(circle at 63% 56%,#fff6d8 0 9%,#ffd36b 9.6%,rgba(255,190,100,0) 42%),linear-gradient(#5f78d8,#c68ac0 34%,#ff9f7d 56%,#ffcf8a 70%)}
+.fifty small{display:block;font-size:.17em;letter-spacing:-.03em;line-height:1;color:#fff;margin:0 0 .5em .1em}
+.price-copy{padding-bottom:2vw}
+.price-copy h2{margin-bottom:18px}
+.price-copy p{color:var(--copy);font-size:1.18rem;max-width:30em}
+@media(max-width:900px){.price{grid-template-columns:1fr;gap:34px}.fifty{font-size:clamp(8rem,51vw,23rem)}}
+.plus{display:grid;grid-template-columns:7fr 5fr;gap:clamp(40px,6vw,90px);margin-top:clamp(70px,9vw,120px)}
+.plus h3{font-size:clamp(1.6rem,2.7vw,2.3rem);line-height:1.05;margin:26px 0 12px;color:#fff}
+.plus p{color:var(--copy);max-width:34em;font-size:1.06rem}
+.map{position:relative;height:340px;border-radius:14px;overflow:hidden;background:#dfe9d8}
+.map>svg{position:absolute;inset:0;width:100%;height:100%}
+.map>.pin{position:absolute;inset:auto;height:66px;left:67%;top:47%;width:54px;margin:-66px 0 0 -27px;filter:drop-shadow(0 8px 6px rgba(0,0,0,.28))}
+.list{position:absolute;left:22px;bottom:22px;width:min(290px,calc(100% - 44px));background:#fff;color:#1b211e;border-radius:10px;padding:16px 18px;box-shadow:0 12px 34px rgba(20,40,30,.25)}
+.list b{display:block;font:700 1.14rem/1.2 'Bricolage Grotesque','DM Sans',sans-serif;margin-bottom:8px;overflow-wrap:anywhere}
+.list span{display:flex;gap:9px;align-items:center;font-size:.95rem;padding:3px 0}
+.list span:before{content:"";width:16px;height:16px;border-radius:50%;flex:none;background:#00805a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2'%3E%3Cpath d='M4.5 8.3l2.3 2.3 4.6-5'/%3E%3C/svg%3E")}
+.js .map .pin{transform:translateY(-300px)}.js .map.in .pin{transform:none;transition:transform .75s cubic-bezier(.3,1.5,.5,1) .25s}
+.js .map .list span{opacity:.18}.js .map.in .list span{opacity:1;transition:opacity .3s}.map.in .list span:nth-of-type(1){transition-delay:1s}.map.in .list span:nth-of-type(2){transition-delay:1.35s}.map.in .list span:nth-of-type(3){transition-delay:1.7s}
+.dial{height:340px;display:block;width:100%;max-width:340px;margin:0 auto}
+@media(max-width:860px){.plus{grid-template-columns:1fr}.map{height:320px}.dial{height:290px}}
+.days{margin-top:clamp(70px,9vw,110px)}
+.days h3{font-size:clamp(1.6rem,2.7vw,2.3rem);line-height:1.1;margin-bottom:24px;color:#fff}
+.strip{display:grid;grid-template-columns:repeat(53,1fr);gap:clamp(1px,.35vw,5px);height:74px;align-items:end}
+.strip i{height:52px;border-radius:3px;background:var(--green)}
+.strip i.past{background:rgba(255,255,255,.14)}
+.strip i.now{height:74px;background:var(--wattle)}
+.months{display:grid;grid-template-columns:4fr 31fr 18fr;color:var(--mute);margin-top:10px;font-size:.95rem}
+.months span:last-child{display:flex;justify-content:space-between;gap:8px}
+@media(max-width:600px){.months{font-size:.74rem}.months span:last-child em{display:none}}
+.months em{font-style:normal;color:#fff;font-weight:700}
+
+/* ---------- close ---------- */
+.close{text-align:center}.close h2{text-wrap:balance;margin-bottom:.9em!important}.plus h3{text-wrap:balance}
+.close ol{list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin:0 auto 46px;padding:0;max-width:980px;text-align:left}
+.close li{counter-increment:s;font-size:1.14rem;line-height:1.45;color:#fff;border-top:3px solid var(--green);padding-top:16px}
+.close li:before{content:counter(s);display:block;font:800 2.6rem/1 'Bricolage Grotesque',sans-serif;margin-bottom:10px}
+.close .fine{max-width:none}
+.close .fine a{color:var(--green);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:700px){.close ol{grid-template-columns:1fr;gap:22px}}
+</style>
 <!-- Vercel Web Analytics (cookieless page views) -->
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -217,45 +425,127 @@
 </div></nav>
 
 <main>
-<section class="hero">
-  <div class="wrap prose">
-    <h1>New Year. New site.</h1>
-    <p class="sub">Start 2027 with a website that helps you get found, get booked and get chosen. Websites from $50.</p>
+<section id="scene">
+  <div id="stage">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <div class="intro" id="intro">
+      <h1>New Year. New site.</h1>
+      <div class="intro-row">
+        <p>Start 2027 with a website that helps you get found, get booked and get chosen. Websites from $50.</p>
+        <span class="cue" aria-hidden="true"><i></i>Scroll to rebuild this one</span>
+      </div>
+    </div>
+    <p class="sr">Animation: a dated website for a made-up electrician, Wattlebright, falls apart and is rebuilt as a modern one while the sun rises over the Blue Mountains.</p>
+    <div id="win" aria-hidden="true">
+      <div class="bar">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3L5 8l5 5"/></svg>
+        <div class="url" id="url"><svg viewBox="0 0 12 12" fill="currentColor"><path d="M3 5V3.6a3 3 0 016 0V5h.6v6H2.4V5zm1.4 0h3.2V3.6a1.6 1.6 0 00-3.2 0z"/></svg><b>wattlebright.example</b></div>
+        <span class="sample">Sample site</span>
+      </div>
+      <div class="view" id="view">
+        <div class="bp"></div>
+        <div class="new">
+          <div class="nb n-nav"><div class="c">
+            <span class="n-logo"><svg viewBox="0 0 32 32"><g fill="#FFC531"><circle cx="16" cy="7" r="5"/><circle cx="24" cy="13" r="5"/><circle cx="21" cy="23" r="5"/><circle cx="11" cy="23" r="5"/><circle cx="8" cy="13" r="5"/></g><path d="M18 9l-7 9h4l-2 7 8-10h-4z" fill="#1a1440"/></svg>Wattlebright</span>
+            <span class="n-links"><span>Services</span><span>Areas</span><span>About</span></span>
+            <span class="n-call">Call now</span>
+          </div></div>
+          <div class="nb n-head"><div class="c"><span class="w"><span>Lights</span></span> <span class="w"><span>on,</span></span> <span class="w"><span>right</span></span> <span class="w"><span>across</span></span> <span class="w"><span>the</span></span> <span class="w"><span>mountains.</span></span></div></div>
+          <div class="n-foot">
+            <div class="nb n-btn-w"><div class="c"><span class="n-btn">Get a quote</span></div></div>
+            <div class="nb n-cards-w"><div class="c"><div class="n-cards">
+              <div class="n-card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7v4m4-4v4m4-4v4M8 16h8"/></svg>Switchboards</div>
+              <div class="n-card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v5M5 15a7 7 0 0114 0zM10 18a2 2 0 004 0"/></svg>Lighting</div>
+              <div class="n-card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5h14l3 13H2zM12 5v13M3.500 11.500h17"/></svg>Solar power</div>
+            </div></div></div>
+          </div>
+        </div>
+        <div class="old" id="old">
+          <div class="op o-ban">~ Wattlebright Electrical ~</div>
+          <div class="op o-side">Home<br>About Us<br>Services<br>Photo's<br>Links<br>Contact</div>
+          <div class="op o-wel">Welcome to our web site!!</div>
+          <div class="op o-txt">We are a electrical company. Please have a look around our web site and feel free to contact us by fax for all your electrical need's.</div>
+          <div class="op o-bulb"><svg viewBox="0 0 60 80"><path d="M30 4C14 4 6 16 6 28c0 14 11 18 12 30h24c1-12 12-16 12-30C54 16 46 4 30 4z" fill="#ff0" stroke="#000" stroke-width="3"/><path d="M19 62h22M20 68h20M24 74h12" stroke="#000" stroke-width="4"/><path d="M22 30l8 10 8-10" fill="none" stroke="#000" stroke-width="3"/></svg></div>
+          <div class="op o-con"><b>UNDER CONSTRUCTION</b></div>
+          <div class="op o-hit">You are visitor no.<b>000147</b></div>
+          <div class="op o-ie">Best viewed at 800 x 600</div>
+          <div class="op o-ft">Last updated 14/03/2009</div>
+        </div>
+        <svg id="hand" viewBox="0 0 30 30"><path d="M4 3l20 10-9 3-4 9z" fill="#00B37E" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+    <div class="finale" id="finale">
+      <h2>Now picture your name on it.</h2>
+      <p>That was a sample for a made-up business. Yours starts from $50, with two bonuses if you enquire by 18 February.</p>
+      <div class="fin-cta"><a class="btn btn-p" href="/book">Book your free call</a><a class="btn btn-g" href="#try">Try your business name</a></div>
+    </div>
   </div>
 </section>
 
-<section class="band">
-  <div class="wrap prose">
-    <h2>Two bonuses with your new site</h2>
-    <p>Enquire between 28 December and 18 February and your website comes with:</p>
-    <ul class="bonuses">
-      <li><strong>Free Google Business Profile tune-up:</strong> we set up or tidy your profile with your new site link, hours and categories, so your website and Maps listing launch together. One-time setup.</li>
-      <li><strong>Early access to Time Back:</strong> be one of the first to try our new automation service. We'll walk you through it on your call.</li>
-    </ul>
+<section id="try">
+  <div class="wrap">
+    <div class="try-top">
+      <h2>Go on, put your name up in lights.</h2>
+      <div class="field"><label for="biz">Your business name</label><input id="biz" type="text" maxlength="28" autocomplete="off" spellcheck="false" placeholder="Type it here"></div>
+    </div>
+    <fieldset class="pick" id="pick"><legend>I run a</legend>
+      <label><input type="radio" name="look" value="plumb" checked><span>Trade</span></label>
+      <label><input type="radio" name="look" value="cafe"><span>Café</span></label>
+      <label><input type="radio" name="look" value="salon"><span>Salon</span></label>
+      <label><input type="radio" name="look" value="gard"><span>Garden business</span></label>
+    </fieldset>
+    <div class="demo" aria-hidden="true"><div class="pc" id="pc"></div><div class="ph" id="ph"></div></div>
+    <p class="try-note">These are quick sketches to show the range. Yours gets designed around your business. What you type stays on your screen.</p>
   </div>
 </section>
 
-<section>
-  <div class="wrap prose rv">
-    <h2>What does it cost?</h2>
-    <p>Websites start from $50. Every business is different, so we'll give you a free quote and keep it as low as possible.</p>
+<section id="offer">
+  <div class="wrap">
+    <div class="price">
+      <div class="fifty"><small>Websites from</small>$50</div>
+      <div class="price-copy">
+        <h2>Plus two bonuses, on us.</h2>
+        <p>Every business is different, so we'll give you a free quote and keep it as low as possible. Enquire between 28 December and 18 February and both bonuses come with your website.</p>
+      </div>
+    </div>
+    <div class="plus">
+      <div>
+        <div class="map" data-see aria-hidden="true">
+          <svg viewBox="0 0 640 340" preserveAspectRatio="xMidYMid slice"><path d="M-10 40C90 70 120 10 230 40s90 90 190 70 120-90 240-70V-10H-10z" fill="#bcd9b0"/><path d="M-10 250c120-30 170 40 290 10s170-70 370-30" stroke="#9cc9e6" stroke-width="30" fill="none"/><g stroke="#fff" fill="none"><path d="M-10 150C140 120 250 190 420 160s150 20 240 0" stroke-width="16"/><path d="M430 -10c-10 90 20 210-20 360M190-10c30 100-30 190 10 360M560-10c-30 120 30 200 0 360M430 90l220-40M-10 90l210 20M200 230l210 80" stroke-width="7"/></g><g fill="#cfdcc6"><rect x="455" y="180" width="74" height="40" rx="4"/><rect x="450" y="105" width="80" height="36" rx="4"/><rect x="230" y="75" width="60" height="70" rx="4"/><rect x="320" y="60" width="80" height="60" rx="4"/><rect x="60" y="170" width="100" height="40" rx="4"/></g></svg>
+          <svg class="pin" viewBox="0 0 54 66"><path d="M27 65C12 45 3 38 3 25a24 24 0 0148 0c0 13-9 20-24 40z" fill="#00B37E"/><circle cx="27" cy="25" r="10" fill="#fff"/></svg>
+          <div class="list"><b data-biz>Your business</b><span>Categories sorted</span><span>Hours correct</span><span>New website linked</span></div>
+        </div>
+        <h3>Free Google Business Profile <span style="white-space:nowrap">tune-up</span></h3>
+        <p>We set up or tidy your profile with your new site link, hours and categories, so your website and Maps listing launch together. One-time setup.</p>
+      </div>
+      <div>
+        <svg class="dial" id="dial" viewBox="0 0 340 340" aria-hidden="true"><g id="ticks"></g><circle cx="170" cy="170" r="112" fill="#0D0F0E"/><path id="hh" d="M170 178V104" stroke="#fff" stroke-width="11" stroke-linecap="round"/><path id="mh" d="M170 184V76" stroke="#FFC531" stroke-width="6" stroke-linecap="round"/><circle cx="170" cy="170" r="9" fill="#FFC531"/></svg>
+        <h3>Early access to Time Back</h3>
+        <p>Be one of the first to try our new automation service. We'll walk you through it on your call.</p>
+      </div>
+    </div>
+    <div class="days">
+      <h3 id="left">Enquire by 18 February 2027</h3>
+      <div class="strip" id="strip" aria-hidden="true"></div>
+      <div class="months" aria-hidden="true"><span>Dec</span><span>Jan</span><span>Feb<em>Ends 18 Feb</em></span></div>
+    </div>
   </div>
 </section>
 
-<section class="band" id="cta">
-  <div class="wrap prose rv">
-    <h2>How it works</h2>
-    <p>Run a trade business? See <a href="/tradie-websites">tradie websites</a>.</p>
-    <ol class="steps">
+<section class="close" id="cta">
+  <div class="wrap">
+    <h2>Start the year with a better website.</h2>
+    <ol>
       <li>Book a free discovery call.</li>
       <li>Get your free quote.</li>
       <li>We build your site, and your bonuses come with it.</li>
     </ol>
     <div class="cta-row"><a class="btn btn-p" href="/book">Book your free call</a></div>
-    <p class="fine">Open to enquiries made by 18 February 2027. No limit on spots.</p>
+    <p class="fine">Open to enquiries made by 18 February 2027. No limit on spots. Run a trade business? See <a href="/tradie-websites">tradie websites</a>.</p>
   </div>
 </section>
 </main>
+
 
 <footer><div class="wrap">
   <div class="cols">
@@ -330,6 +620,7 @@ document.documentElement.classList.add('js');
   });
 })();
 </script>
+<script src="/new-year.js" defer></script>
 <script src="https://xylora-agent.julian-20b.workers.dev/widget.js" data-tenant="xylora" async></script>
 </body>
 </html>

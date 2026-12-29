@@ -260,7 +260,10 @@
   // Show only after a real visit gesture. Lighthouse does not scroll, tap or
   // press a key, so the pop-up is not the Largest Contentful Paint. A scroll
   // event while still at the top is layout, not the visitor moving the page.
+  // A page can opt out of the pop-up with <html data-no-holiday-popup> (used by
+  // /new-year, where it would cover the scroll animation). The notes still show.
   function armPopup() {
+    if (document.documentElement.hasAttribute('data-no-holiday-popup')) return;
     if (!preview && alreadyDismissed()) return;
     var shown = false;
 
