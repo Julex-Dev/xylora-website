@@ -307,12 +307,12 @@ html.ny-banner-on .ny-banner{display:block;background:#10241c;color:#EEF3F0;bord
 .ny-banner a:focus-visible,.ny-banner-x:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .ny-banner-x:focus-visible{outline-offset:-3px}
 @media(max-width:680px){
-  .ny-banner-inner{flex-direction:column;align-items:stretch;gap:8px;padding:8px 16px 10px}
-  .ny-banner p{min-height:44px;padding:0 34px;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+  .ny-banner-inner{justify-content:space-between;gap:6px;padding:6px 36px 6px clamp(8px,3.4vw - 3px,16px);text-align:left}
+  .ny-banner p{font-size:clamp(.75rem,3.75vw,.95rem);line-height:1.3}
   .ny-banner .ny-long{display:none}
   .ny-banner .ny-short{display:inline}
-  .ny-banner .btn{font-size:.88rem}
-  .ny-banner-x{right:4px;top:8px;margin-top:0}
+  .ny-banner .btn{padding:0 clamp(7px,3.8vw - 5px,16px);font-size:clamp(.75rem,3.5vw,.88rem)}
+  .ny-banner-x{right:0;width:36px}
 }
 @media print{html.ny-banner-on .ny-banner{display:none}}
 </style>
@@ -340,7 +340,7 @@ html.ny-banner-on .ny-banner{display:block;background:#10241c;color:#EEF3F0;bord
 </script>
 <div class="ny-banner" role="region" aria-label="New Year offer">
   <div class="ny-banner-inner">
-    <p><span class="ny-long">🎆 New Year, New Site: websites from $50 + 2 bonuses. Enquire by 18 Feb.</span><span class="ny-short">🎆 Websites from $50 + 2 bonuses. Ends 18 Feb.</span></p>
+    <p><span class="ny-long">🎆 New Year, New Site: websites from $50 + 2 bonuses. Enquire by 18 Feb.</span><span class="ny-short">🎆 Sites from $50 + 2 bonuses</span></p>
     <a class="btn btn-p btn-s" href="/new-year">See the offer</a>
     <button type="button" class="ny-banner-x" aria-label="Close offer banner">&times;</button>
   </div>
