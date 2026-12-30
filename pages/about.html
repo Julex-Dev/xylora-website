@@ -226,9 +226,10 @@ section[id]{scroll-margin-top:80px}
   <div style="display:flex;gap:14px;align-items:center">
     <a class="btn btn-g btn-s btn-enq" href="/contact">Enquire</a>
     <a class="btn btn-p btn-s" href="/book" target="_blank" rel="noopener">Book a Call</a>
-    <button class="burger" aria-label="Menu" onclick="document.getElementById('links').classList.toggle('open')">☰</button>
+    <button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="links" onclick="document.getElementById('links').classList.toggle('open')">☰</button>
   </div>
 </div></nav>
+<script src="/menu.js" defer></script>
 
 <section id="about" style="padding-top:90px"><div class="wrap">
   <div class="rv"><div class="eyebrow">About</div><h1>Digital tools that actually work for local businesses.</h1><p class="lead">Most digital agencies are built for big budgets and internal teams. Xylora is built for the plumber, the yoga studio owner, the consultant and the startup: businesses that want real results without the jargon or the inflated prices.</p></div>

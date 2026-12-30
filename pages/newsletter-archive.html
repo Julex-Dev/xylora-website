@@ -271,9 +271,10 @@ section[id]{scroll-margin-top:80px}
   <div style="display:flex;gap:14px;align-items:center">
     <a class="btn btn-g btn-s btn-enq" href="/contact">Enquire</a>
     <a class="btn btn-p btn-s" href="/book" target="_blank" rel="noopener">Book a Call</a>
-    <button class="burger" aria-label="Menu" onclick="document.getElementById('links').classList.toggle('open')">☰</button>
+    <button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="links" onclick="document.getElementById('links').classList.toggle('open')">☰</button>
   </div>
 </div></nav>
+<script src="/menu.js" defer></script>
 
 <section class="nl-hero" style="padding-bottom:20px"><div class="wrap">
   <div class="rv"><div class="eyebrow">The Xylora Digest</div><h1>Issue archive.</h1>

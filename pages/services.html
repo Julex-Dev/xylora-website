@@ -357,9 +357,10 @@ section[id],.svc{scroll-margin-top:90px}
   <div style="display:flex;gap:14px;align-items:center">
     <a class="btn btn-g btn-s btn-enq" href="/contact">Enquire</a>
     <a class="btn btn-p btn-s" href="/book" target="_blank" rel="noopener">Book a Call</a>
-    <button class="burger" aria-label="Menu" onclick="document.getElementById('links').classList.toggle('open')">☰</button>
+    <button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="links" onclick="document.getElementById('links').classList.toggle('open')">☰</button>
   </div>
 </div></nav>
+<script src="/menu.js" defer></script>
 
 <section id="services" data-page="services" style="padding-top:90px"><div class="wrap">
   <div class="rv"><div class="eyebrow">What we do</div><h2>Everything you need to win more customers.</h2><p class="lead">Practical technology, plain language, and a founder who actually picks up. Pick a category to see what’s inside. Wherever AI does the work, we say so.</p>
