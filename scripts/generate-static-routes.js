@@ -29,6 +29,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { addPageTop, refreshBanner } = require('./page-top');
 
 const ROOT = path.join(__dirname, '..');
 const SCRIPT_JS_PATH = path.join(ROOT, 'script.js');
@@ -121,52 +122,6 @@ function extractBalancedBlock(source, marker) {
 }
 
 /*
- * Site-wide notice: every generated route gets an in-flow notice slot plus
- * the deferred banner script (/site-notice.js) as the first thing inside
- * <body>, so the notice lives in one file instead of being pasted into each
- * template. The slot holds layout until the deferred script swaps in the
- * fixed banner, which keeps first paint free of a CDN round-trip and avoids
- * CLS. The pages this build doesn't generate (index.html, agent-ready/,
- * agent-ready/terms/, privacy/, 404.html) include the same markup by hand.
- * A blocking tag already in the HTML is rewritten to defer.
- */
-const SITE_NOTICE_TAG = '<script src="/site-notice.js" defer></script>';
-const SITE_NOTICE_BLOCKING_TAG = '<script src="/site-notice.js"></script>';
-const SITE_NOTICE_SLOT =
-  '<div id="site-notice-slot" class="xsn-slot" aria-hidden="true">' +
-  '<div class="xsn-inner">' +
-  '<p class="xsn-text">We’re currently reviewing and updating our services. Some details on this site may change. For anything you’d like to know, email <a class="xsn-link" href="mailto:hello@xyloradigital.com">hello@xyloradigital.com</a>.</p>' +
-  '<span class="xsn-close" aria-hidden="true">&times;</span>' +
-  '</div></div>';
-const SITE_NOTICE_SLOT_STYLE =
-  '<style id="xsn-slot-style">' +
-  '.xsn-slot{position:relative;background:#0D0F0E;color:#E9EEEB;border-bottom:2px solid #E8A020;font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}' +
-  '.xsn-slot .xsn-inner{position:relative;max-width:1200px;margin:0 auto;padding:9px 52px;text-align:center;font-size:14px;line-height:1.5;font-weight:400;letter-spacing:0}' +
-  '.xsn-slot .xsn-text{margin:0}' +
-  '.xsn-slot .xsn-link{color:#00B37E;font-weight:500;text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}' +
-  '.xsn-slot .xsn-close{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;padding:0;background:none;border:0;color:#9AA8A1}' +
-  '@media(max-width:680px){.xsn-slot .xsn-inner{padding:8px 46px 8px 16px;font-size:13px;text-align:left}.xsn-slot .xsn-close{right:6px}}' +
-  '</style>';
-function injectSiteNotice(html) {
-  const bodyOpen = /<body[^>]*>/i;
-  if (!bodyOpen.test(html)) {
-    throw new Error('generate-static-routes: no <body> tag found to inject the site notice into');
-  }
-  if (html.includes(SITE_NOTICE_BLOCKING_TAG)) {
-    html = html.split(SITE_NOTICE_BLOCKING_TAG).join(SITE_NOTICE_TAG);
-  }
-  const hasSlot = html.includes('id="site-notice-slot"');
-  const hasScript = html.includes(SITE_NOTICE_TAG);
-  const hasSlotStyle = html.includes('id="xsn-slot-style"') || html.includes('.xsn-slot{');
-  let injection = '';
-  if (!hasSlotStyle) injection += SITE_NOTICE_SLOT_STYLE + '\n';
-  if (!hasSlot) injection += SITE_NOTICE_SLOT + '\n';
-  if (!hasScript) injection += SITE_NOTICE_TAG;
-  if (!injection) return html;
-  return html.replace(bodyOpen, (m) => m + '\n' + injection);
-}
-
-/*
  * Shared home inner-page CSS is authored once in theme/home-theme.css and
  * inlined into any pages/*.html that contains a placeholder marker. Pages
  * never link /theme/home-theme.css, so there is no extra blocking request.
@@ -247,7 +202,7 @@ function refreshStandaloneHomeTheme() {
     if (start === -1 || end === -1 || end < start) {
       throw new Error('generate-static-routes: ' + rel + ' is missing HOME-THEME markers');
     }
-    const next = html.slice(0, start) + block + html.slice(end + HOME_THEME_END.length);
+    const next = refreshBanner(html.slice(0, start) + block + html.slice(end + HOME_THEME_END.length), rel);
     if (next !== html) fs.writeFileSync(file, next, 'utf8');
     const written = fs.readFileSync(file, 'utf8');
     if (HOME_THEME_MARKERS.some((m) => written.includes(m)) || !written.includes(HOME_THEME_START)) {
@@ -467,7 +422,7 @@ function main() {
     const PAGE_ALIAS = { 'service-marketing': 'services', 'service-ai-automation': 'services', 'service-software-apps': 'services', 'service-ai-website-assistant': 'services', 'calculators': 'services' };
     const standalonePath = path.join(ROOT, 'pages', (PAGE_ALIAS[key] || key) + '.html');
     const routeBase = fs.existsSync(standalonePath) ? fs.readFileSync(standalonePath, 'utf8') : baseHtml;
-    const builtHtml = applyServicePageH1(injectSiteNotice(buildRouteHtml(inlineHomeTheme(routeBase), route, faqSchemaByPage[key])), key);
+    const builtHtml = applyServicePageH1(addPageTop(buildRouteHtml(inlineHomeTheme(routeBase), route, faqSchemaByPage[key]), { banner: key !== 'new-year' }), key);
     const prunedHtml = (PAGE_ALIAS[key] || key) === 'services' ? pruneSharedServiceBlogLinks(builtHtml, key) : builtHtml;
     const outHtml = assertSingleH1(prunedHtml, key);
 
@@ -489,6 +444,10 @@ function main() {
 
   console.log('\ngenerate-static-routes: refreshing inlined home theme on committed standalone pages');
   refreshStandaloneHomeTheme();
+
+  // The homepage has its own styles, so it only needs the banner refreshed.
+  const homePath = path.join(ROOT, 'index.html');
+  fs.writeFileSync(homePath, refreshBanner(fs.readFileSync(homePath, 'utf8'), 'index.html'), 'utf8');
 }
 
 main();

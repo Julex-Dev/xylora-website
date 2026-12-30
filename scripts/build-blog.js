@@ -34,6 +34,7 @@ const path = require('path');
 const matter = require('gray-matter');
 const { Marked } = require('marked');
 const sharp = require('sharp');
+const { addPageTop } = require('./page-top');
 
 const ROOT = path.join(__dirname, '..');
 const CONTENT_DIR = path.join(ROOT, 'content', 'blog');
@@ -510,7 +511,7 @@ ${items}
 // ---------- main ----------
 
 async function main() {
-  const template = inlineHomeTheme(fs.readFileSync(TEMPLATE_PATH, 'utf8'));
+  const template = addPageTop(inlineHomeTheme(fs.readFileSync(TEMPLATE_PATH, 'utf8')));
   const indexHtml = fs.readFileSync(INDEX_HTML_PATH, 'utf8');
   const bizMatch = indexHtml.match(/<script type="application\/ld\+json" id="xylora-business-data">[\s\S]*?<\/script>/);
   if (!bizMatch) fail('could not find the xylora-business-data JSON-LD in index.html');

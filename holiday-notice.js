@@ -1,10 +1,8 @@
 /*
  * Holiday closure notice — Christmas / New Year 2026–27.
  *
- * Loaded on every page by site-notice.js (plus a direct tag on the few
- * standalone pages that don't load site-notice.js: /quote, /prices,
- * /agent-ready/start). Independent of the top banner in site-notice.js,
- * which it never touches.
+ * Loaded by a direct <script> tag: scripts/page-top.js adds it to generated
+ * and blog pages, and the committed standalone pages carry it by hand.
  *
  * What it does, all switched off automatically at CLOSURE_END:
  *   1. A dismissible pop-up, shown once per visitor (remembered in
@@ -20,7 +18,7 @@
  * scroll, tap or keypress, once per visitor.
  *
  * To retire early: set ENABLED to false. After 4 January this file can be
- * deleted along with its loader in site-notice.js and the three direct tags.
+ * deleted along with its script tags and HOLIDAY_TAG in scripts/page-top.js.
  */
 (function () {
   'use strict';

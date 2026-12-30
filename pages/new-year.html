@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-AU" data-no-holiday-popup data-no-site-notice>
+<html lang="en-AU" data-no-holiday-popup>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -211,8 +211,7 @@
    Everything here reads as a normal static page. The pinned scroll scene only
    switches on when new-year.js adds .ny-live (not for reduced motion or no JS). */
 :root{--wattle:#FFC531;--night:#0A1030}
-#site-notice-slot{display:none}
-html{scroll-padding-top:calc(68px + var(--site-notice-h,0px))}
+html{scroll-padding-top:68px}
 section[id]{scroll-margin-top:0}
 main{isolation:isolate}main:focus{outline:none}
 .skip{position:fixed;left:12px;top:-80px;z-index:300;background:#fff;color:#0D0F0E;font-weight:700;padding:12px 20px;border-radius:10px}
@@ -299,7 +298,7 @@ main{isolation:isolate}main:focus{outline:none}
 /* live, pinned version */
 .ny-live #scene{height:580vh;background:#0a1030;overflow:visible}
 .ny-live main{overflow:visible}
-.ny-live #stage{--top:calc(68px + var(--site-notice-h,0px));position:sticky;top:var(--top);height:calc(100vh - var(--top));height:calc(100svh - var(--top))}
+.ny-live #stage{--top:68px;position:sticky;top:var(--top);height:calc(100vh - var(--top));height:calc(100svh - var(--top))}
 .ny-live .intro{position:absolute;left:0;right:0;top:0;will-change:transform,opacity}
 .ny-live .intro{padding-top:clamp(28px,8vh,84px)}
 .ny-live #play{display:flex;position:absolute;z-index:3;left:50%;bottom:clamp(26px,6vh,56px);transform:translateX(-50%);align-items:center;gap:16px;background:#fff;color:#12163a;font-weight:700;font-size:clamp(1.05rem,1.4vw,1.25rem);line-height:1.25;text-align:left;padding:13px 28px 13px 14px;border-radius:99px;box-shadow:0 14px 44px rgba(5,8,30,.5);width:max-content;max-width:calc(100% - 28px)}

@@ -456,6 +456,58 @@ window.xyloraLoadFonts=function(){
 </script>
 </head>
 <body>
+<!-- NY-BANNER:START (edit theme/new-year-banner.html) -->
+<style>
+.ny-banner{display:none;position:relative;z-index:1}
+html.ny-banner-on .ny-banner{display:block;background:#10241c;color:#EEF3F0;border-bottom:1px solid rgba(0,179,126,.5)}
+.ny-banner-inner{position:relative;max-width:1160px;margin:0 auto;padding:10px 60px;display:flex;align-items:center;justify-content:center;gap:12px 18px;text-align:center}
+.ny-banner p{margin:0;max-width:46rem;min-width:0;font-size:.95rem;line-height:1.45;color:inherit;text-wrap:balance}
+.ny-banner .ny-short{display:none}
+.ny-banner .btn{flex:none;min-height:44px;justify-content:center;white-space:nowrap}
+.ny-banner-x{position:absolute;right:8px;top:50%;width:44px;height:44px;margin-top:-22px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:8px;background:none;color:#EEF3F0;font:400 24px/1 Arial,sans-serif;cursor:pointer}
+.ny-banner-x:hover{background:rgba(255,255,255,.08)}
+.ny-banner a:focus-visible,.ny-banner-x:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.ny-banner-x:focus-visible{outline-offset:-3px}
+@media(max-width:680px){
+  .ny-banner-inner{flex-direction:column;align-items:stretch;gap:8px;padding:8px 16px 10px}
+  .ny-banner p{min-height:44px;padding:0 34px;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+  .ny-banner .ny-long{display:none}
+  .ny-banner .ny-short{display:inline}
+  .ny-banner .btn{font-size:.88rem}
+  .ny-banner-x{right:4px;top:8px;margin-top:0}
+}
+@media print{html.ny-banner-on .ny-banner{display:none}}
+</style>
+<script>
+(function () {
+  var END = Date.UTC(2027, 1, 18, 13); // 19 Feb 2027, 00:00 in Sydney (UTC+11)
+  var KEY = 'xy-ny-banner-closed';     // sessionStorage: forgotten when the visit ends
+  var closed = false;
+  function update() {
+    try { closed = closed || sessionStorage.getItem(KEY) === '1'; } catch (e) { /* storage blocked */ }
+    document.documentElement.classList.toggle('ny-banner-on', !closed && Date.now() < END);
+  }
+  update();
+  // Pages left open past the deadline, or restored with the back button.
+  if (END - Date.now() > 0 && END - Date.now() < 2147483647) setTimeout(update, END - Date.now());
+  addEventListener('pageshow', update);
+  document.addEventListener('visibilitychange', update);
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('.ny-banner-x')) return;
+    closed = true;
+    try { sessionStorage.setItem(KEY, '1'); } catch (err) { /* closes on this page only */ }
+    update();
+  });
+})();
+</script>
+<div class="ny-banner" role="region" aria-label="New Year offer">
+  <div class="ny-banner-inner">
+    <p><span class="ny-long">🎆 New Year, New Site: websites from $50 + 2 bonuses. Enquire by 18 Feb.</span><span class="ny-short">🎆 Websites from $50 + 2 bonuses. Ends 18 Feb.</span></p>
+    <a class="btn btn-p btn-s" href="/new-year">See the offer</a>
+    <button type="button" class="ny-banner-x" aria-label="Close offer banner">&times;</button>
+  </div>
+</div>
+<!-- NY-BANNER:END -->
 <div id="prog"></div><div id="cursor"></div>
 <nav><div class="wrap">
   <a class="logo" href="/">
