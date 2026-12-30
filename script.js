@@ -66,7 +66,7 @@ const ROUTES = {
     path: '/services/ai-automation',
     nav: 'services',
     title: 'AI & Automation Services | Xylora Digital',
-    desc: 'An AI website assistant and Agent-Ready, with Never Miss a Lead and Time Back Automation coming soon. We say where AI works and where our team steps in.'
+    desc: 'An AI website assistant and Agent-Ready, with Never Miss a Lead coming soon. We say where AI works and where our team steps in.'
   },
   'service-software-apps': {
     path: '/services/software-apps',
@@ -83,8 +83,8 @@ const ROUTES = {
   'calculators': {
     path: '/calculators',
     nav: 'services',
-    title: 'Calculators: Missed Enquiries, Website Value & Time Back',
-    desc: 'Four quick calculators for missed enquiries, website value, time back and payback. Illustrative estimates using your own figures, not promises.'
+    title: 'Calculators: Missed Enquiries, Website Value & Time Saved',
+    desc: 'Four quick calculators for missed enquiries, website value, time saved and payback. Illustrative estimates using your own figures, not promises.'
   },
   'contact': {
     path: '/contact',
@@ -322,7 +322,7 @@ const STANDALONE_PATHS = {
   'services': '/services', 'service-marketing': '/services/marketing', 'service-ai-automation': '/services/ai-automation',
   'service-software-apps': '/services/software-apps', 'service-ai-website-assistant': '/services/ai-website-assistant', 'calculators': '/calculators',
   'service-websites': '/services/marketing#websites', 'service-seo': '/services/marketing#seo',
-  'service-never-miss-a-lead': '/services/ai-automation#never-miss-a-lead', 'service-automation': '/services/ai-automation#time-back-automation',
+  'service-never-miss-a-lead': '/services/ai-automation#never-miss-a-lead', 'service-automation': '/services/ai-automation',
   'service-custom-software': '/services/software-apps',
   'about': '/about', 'portfolio': '/portfolio', 'portfolio-websites': '/portfolio', 'portfolio-software': '/portfolio'
 };

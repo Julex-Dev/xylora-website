@@ -92,7 +92,7 @@ html.fonts-ready .logo{font-family:'Bricolage Grotesque','Bricolage Grotesque Fa
 .links .l-enq{display:none}
 @media(max-width:520px){.btn-enq{display:none}.links .l-enq{display:block}}
 .burger{display:none;font-size:1.5rem;padding:4px}
-@media(max-width:860px){
+@media(max-width:960px){
   .links{display:none}
   .burger{display:block}
   .links.open{display:flex;position:absolute;top:68px;left:0;right:0;flex-direction:column;background:#0d0f0e;padding:20px 24px;border-bottom:1px solid var(--line);gap:18px;z-index:100}
@@ -103,6 +103,16 @@ html.fonts-ready .logo{font-family:'Bricolage Grotesque','Bricolage Grotesque Fa
   .logo svg{width:24px;height:24px}
   .nav-actions{gap:8px}
   .btn-s{padding:8px 10px;font-size:.8rem}
+}
+
+/* header labels never wrap; between the menu button (up to 960px) and full width everything tightens to fit */
+body > nav .logo,.links a,body > nav .btn{white-space:nowrap}
+@media(min-width:961px) and (max-width:1180px){
+  body > nav .wrap{gap:14px}
+  body > nav .wrap > div:last-child{gap:8px!important}
+  body > nav .logo{font-size:1.1rem;gap:8px}
+  body > nav .links{gap:clamp(12px,calc(5vw - 36px),24px);font-size:.9rem}
+  body > nav .btn{padding:9px 13px;font-size:.84rem}
 }
 
 /* hero */

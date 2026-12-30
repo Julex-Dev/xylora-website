@@ -520,7 +520,7 @@
     function paint(raw) {
       // opening shot (sunrise and headline) for the first PRO of the scroll, then the rebuild
       var q = seg(raw, 0, PRO), p = clamp((raw - PRO) / (1 - PRO));
-      var gone = seg(q, .12, .5); root.classList.toggle('ny-top', gone < .5);
+      var gone = seg(q, .12, .5); root.classList.toggle('ny-top', gone < .5); root.classList.toggle('ny-hint', gone < 1);
       [intro, play].forEach(function (e) { e.style.opacity = 1 - gone; e.style.visibility = gone >= 1 ? 'hidden' : ''; });
       intro.style.transform = 'translateY(' + -gone * 90 + 'px)';
       caps.forEach(function (e, i) { var a = CAP[i][0], b = CAP[i][1]; e.style.opacity = (i ? seg(p, a, a + .02) : seg(q, .75, 1)) * (1 - seg(p, b, b + .02)); });

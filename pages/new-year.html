@@ -202,7 +202,7 @@
 // Before first paint: pick the pinned scroll scene or the plain page, so nothing jumps when new-year.js arrives.
 (function (d) {
   d.classList.add('js');
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'ResizeObserver' in window && 'IntersectionObserver' in window) d.classList.add('ny-live', 'ny-top');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'ResizeObserver' in window && 'IntersectionObserver' in window) d.classList.add('ny-live', 'ny-top', 'ny-hint');
 })(document.documentElement);
 </script>
 <!-- INLINE:theme/home-theme.css -->
@@ -350,8 +350,8 @@ main{isolation:isolate}main:focus{outline:none}
   .ny-top .nav-actions .btn-p,.ny-dock .nav-actions .btn-p{visibility:hidden}
   .ny-live #win,.ny-live #hole{--side:12px;bottom:92px}
   .ny-live #pause{left:12px;bottom:22px;font-size:.88rem;padding:0 14px 0 11px;gap:7px}
-  .ny-top #pause{transform:translate(4px,-66px)}
-  .ny-live #more{left:162px;right:auto;margin:0;bottom:22px;padding:0 14px 0 9px;gap:7px;font-size:.92rem;white-space:nowrap}
+  .ny-hint #pause{transform:translate(4px,-66px)}
+  .ny-live #more{left:168px;right:auto;margin:0;bottom:22px;padding:0 14px 0 9px;gap:7px;font-size:.92rem;white-space:nowrap}
   .finale p{font-size:1.25rem;font-weight:700;margin-bottom:22px}
   .fin-cta{flex-direction:column;align-items:center;gap:6px}
   .finale .btn-g{background:rgba(9,12,46,.8);border:0;padding:12px 20px;margin-top:4px;text-decoration:underline;text-underline-offset:5px}
@@ -363,9 +363,14 @@ html:not(.js) #try,html:not(.js) .finale .btn-g{display:none}
 @media(max-width:380px){
   body>nav .logo{font-size:.95rem;white-space:nowrap}
   .ny-live #play{white-space:normal;max-width:calc(100% - 100px);font-size:.95rem;line-height:1.2}
-  html:not(.ny-top) #pause{padding:0;width:44px;justify-content:center}html:not(.ny-top) #pause span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+/* beside "Keep scrolling" the Pause button is just its icon on phones, so both stay clear of the chat bubble */
+@media(max-width:460px){
+  html:not(.ny-hint) #pause{padding:0;width:44px;justify-content:center}html:not(.ny-hint) #pause span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .ny-live #more{left:66px}
 }
+/* tablets: Pause waits above the wide "Scroll down" hint */
+@media(min-width:761px) and (max-width:960px){.ny-hint #pause{transform:translateY(calc(-66px - clamp(26px,6vh,56px)))}}
 
 /* phones: once past the scene, the chat bubble sits in its own bar, so it never covers any text */
 #dock{display:none}
@@ -374,7 +379,7 @@ html:not(.js) #try,html:not(.js) .finale .btn-g{display:none}
   .ny-dock #dock,html:not(.ny-live) #dock{transform:none;visibility:visible}
   #dock .btn{flex:1;min-height:52px;font-size:1.02rem;padding:0 12px}
   body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
-  html{scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))} /* focused links stop above the bar */
+  html.ny-dock,html:not(.ny-live){scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))} /* focused links stop above the bar */
 }
 @media(max-width:480px){#dock{padding-right:84px}}
 
@@ -383,7 +388,7 @@ html:not(.js) #try,html:not(.js) .finale .btn-g{display:none}
 .burger{min-width:44px;min-height:44px;line-height:1}
 .burger[aria-expanded=true]{color:#fff;background:rgba(255,255,255,.12);border-radius:10px}
 body>nav .logo{min-height:44px}
-@media(max-width:860px){
+@media(max-width:960px){
   .links.open{color:#fff;gap:0;padding:8px 24px 16px;max-height:calc(100vh - 68px);max-height:calc(100dvh - 68px);overflow:auto;box-shadow:0 30px 60px rgba(0,0,0,.6)}
   .links.open a{display:flex;align-items:center;min-height:48px;font-size:1.08rem;font-weight:500;border-bottom:1px solid rgba(255,255,255,.1)}
   .links.open a:last-child{border:0}
@@ -735,7 +740,7 @@ document.documentElement.classList.add('js');
     if (refocus) burger.focus();
   }
   // on phones the panel sits right after the Menu button, so Tab goes from the button to its first link
-  var narrow = matchMedia('(max-width:860px)'), acts = burger.parentNode;
+  var narrow = matchMedia('(max-width:960px)'), acts = burger.parentNode;
   function place() { if (narrow.matches) acts.after(links); else { menu(false); acts.before(links); } }
   place(); if (narrow.addEventListener) narrow.addEventListener('change', place);
   links.addEventListener('focusout', function (e) { if (e.relatedTarget && e.relatedTarget !== burger && !links.contains(e.relatedTarget)) menu(false); });
@@ -780,7 +785,7 @@ document.documentElement.classList.add('js');
   });
 })();
 </script>
-<script src="/new-year.js" defer onerror="document.documentElement.classList.remove('ny-live','ny-top')"></script>
+<script src="/new-year.js" defer onerror="document.documentElement.classList.remove('ny-live','ny-top','ny-hint')"></script>
 <script src="https://xylora-agent.julian-20b.workers.dev/widget.js" data-tenant="xylora" async></script>
 </body>
 </html>
