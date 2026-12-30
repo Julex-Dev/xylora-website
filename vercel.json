@@ -73,6 +73,8 @@
     { "source": "/quote/", "destination": "/quote/index.html" },
     { "source": "/web-design-springwood", "destination": "/web-design-springwood/index.html" },
     { "source": "/web-design-springwood/", "destination": "/web-design-springwood/index.html" },
+    { "source": "/web-design-katoomba", "destination": "/web-design-katoomba/index.html" },
+    { "source": "/web-design-katoomba/", "destination": "/web-design-katoomba/index.html" },
     { "source": "/web-design-western-sydney", "destination": "/web-design-western-sydney/index.html" },
     { "source": "/web-design-western-sydney/", "destination": "/web-design-western-sydney/index.html" },
     { "source": "/web-design-penrith", "destination": "/web-design-penrith/index.html" },
