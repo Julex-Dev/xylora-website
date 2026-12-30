@@ -348,6 +348,32 @@ const SINGLE_H1_ROUTES = new Set([
   'new-year',
 ]);
 
+// pages/services.html is shared by several routes. Keep each in-content blog
+// link only on the route it belongs to, so other generated service pages do
+// not pick up a stray inbound link in the raw HTML.
+const SHARED_SERVICE_BLOG_LINKS = [
+  { id: 'ai-automation-blog-link', keepOn: 'service-ai-automation' },
+  { id: 'calculators-blog-link', keepOn: 'calculators' },
+];
+function pruneSharedServiceBlogLinks(html, routeKey) {
+  let out = html;
+  for (const item of SHARED_SERVICE_BLOG_LINKS) {
+    if (routeKey === item.keepOn) continue;
+    const re = new RegExp('\\s*<p class="area-guide" id="' + item.id + '"[\\s\\S]*?<\\/p>');
+    if (!re.test(out)) {
+      throw new Error('generate-static-routes: expected #' + item.id + ' in shared services HTML for ' + routeKey);
+    }
+    out = out.replace(re, '');
+  }
+  if (routeKey === 'service-ai-automation' && !out.includes('id="ai-automation-blog-link"')) {
+    throw new Error('generate-static-routes: /services/ai-automation is missing the automation blog link');
+  }
+  if (routeKey === 'calculators' && !out.includes('id="calculators-blog-link"')) {
+    throw new Error('generate-static-routes: /calculators is missing the automation blog link');
+  }
+  return out;
+}
+
 function applyServicePageH1(html, routeKey) {
   const from = SERVICE_H1_SWAP[routeKey];
   if (from) {
@@ -441,10 +467,9 @@ function main() {
     const PAGE_ALIAS = { 'service-marketing': 'services', 'service-ai-automation': 'services', 'service-software-apps': 'services', 'service-ai-website-assistant': 'services', 'calculators': 'services' };
     const standalonePath = path.join(ROOT, 'pages', (PAGE_ALIAS[key] || key) + '.html');
     const routeBase = fs.existsSync(standalonePath) ? fs.readFileSync(standalonePath, 'utf8') : baseHtml;
-    const outHtml = assertSingleH1(
-      applyServicePageH1(injectSiteNotice(buildRouteHtml(inlineHomeTheme(routeBase), route, faqSchemaByPage[key])), key),
-      key
-    );
+    const builtHtml = applyServicePageH1(injectSiteNotice(buildRouteHtml(inlineHomeTheme(routeBase), route, faqSchemaByPage[key])), key);
+    const prunedHtml = (PAGE_ALIAS[key] || key) === 'services' ? pruneSharedServiceBlogLinks(builtHtml, key) : builtHtml;
+    const outHtml = assertSingleH1(prunedHtml, key);
 
     const relDir = route.path.replace(/^\/+/, '');
     const outDir = path.join(ROOT, relDir);
