@@ -20,6 +20,8 @@ Someone lands on your page and decides in a few seconds whether they're in the r
 
 Most local businesses work across an area, not from one spot. If that's you, list the towns you cover, for example Springwood, Katoomba, Leura or Blackheath, and say if you travel to customers. If you don't have a shopfront, you don't need to put your home address online. A service area is fine.
 
+If your customers include visitors to Katoomba, Leura, Wentworth Falls or Blackheath, read about [websites for Upper Mountains businesses](https://xyloradigital.com/web-design-katoomba).
+
 ## Keep your details the same everywhere
 
 Your business name, phone number and area should match on your website, your Google Business Profile and any directories you're listed on. If one place says "Ph 0400 000 000" and another has an old number, people get confused and Google has a harder time working out which details are right.

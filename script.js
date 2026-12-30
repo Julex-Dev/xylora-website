@@ -128,6 +128,12 @@ const ROUTES = {
     title: 'Website Design in Springwood NSW | Xylora Digital',
     desc: 'Websites for Springwood and Blue Mountains small businesses, from $50. Based in Springwood, no shopfront. Book a free Discovery Call.'
   },
+  'web-design-katoomba': {
+    path: '/web-design-katoomba',
+    nav: null,
+    title: 'Web Design Katoomba & Upper Mountains | Xylora Digital',
+    desc: 'Web design for Katoomba, Leura, Wentworth Falls and Blackheath. Websites from $50, quoted per project, with a free quote for every job.'
+  },
   'web-design-western-sydney': {
     path: '/web-design-western-sydney',
     nav: null,
