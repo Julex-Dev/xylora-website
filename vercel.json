@@ -15,6 +15,9 @@
     { "source": "/portfolio/websites/", "destination": "/portfolio", "permanent": true },
     { "source": "/portfolio/software", "destination": "/portfolio", "permanent": true },
     { "source": "/portfolio/software/", "destination": "/portfolio", "permanent": true },
+    { "source": "/newsletter", "destination": "/new-year", "permanent": true },
+    { "source": "/newsletter/", "destination": "/new-year", "permanent": true },
+    { "source": "/newsletter/:path*", "destination": "/new-year", "permanent": true },
     { "source": "/pages/:path*", "destination": "/", "permanent": false },
     { "source": "/content/:path*", "destination": "/blog", "permanent": false },
     {
